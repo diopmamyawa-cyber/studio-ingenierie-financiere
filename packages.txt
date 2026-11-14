@@ -1,0 +1,5 @@
+texlive-latex-base
+texlive-lang-french
+texlive-lang-english
+texlive-latex-extra
+poppler-utils
