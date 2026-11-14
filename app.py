@@ -86,3 +86,5 @@ if st.checkbox("🔐 Administration"):
         st.write("---")
         codes_txt = "\n".join(sorted(CODES_AUTO))
         st.download_button("📥 Télécharger les 50 Codes Automatiques (.txt)", codes_txt, "50_codes_automatiques.txt", "text/plain")
+st.markdown("---")
+st.caption("© 2026 **MatrixPlan Express** — Plateforme FinTech RaaS d'Ingénierie Financière créée et éditée par **Mami Awa DIOP** (Financial Advisory, Dakar, Sénégal). Tous droits réservés.")
