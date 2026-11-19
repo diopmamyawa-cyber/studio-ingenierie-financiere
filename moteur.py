@@ -70,7 +70,7 @@ def compute_model(inv, profil, choc_ca=0.0, choc_cout=0.0, taux_emp=0.09, lang="
     sr = (cs1 + amort + i1) / (mb1 / ca1) if mb1 > 0 else 0
     roi = inv / caf1 if caf1 > 0 else 0
     dscr = caf1 / ann if ann > 0 else 0
-        if dscr < 1.35 and ann > 0:
+    if dscr < 1.35 and ann > 0:
         hp = min(18.0, max(2.0, (((1.35 * ann) - caf1) / max(1, ca1)) * 100))
         opt_msg = {"Français": f"Pour securiser un DSCR > 1,35x, le solveur recommande une hausse tarifaire de +{hp:.1f} %.", "Español": f"Para asegurar un DSCR > 1,35x, el optimizador recomienda un ajuste tarifario de +{hp:.1f} %.", "Português": f"Para garantir um DSCR > 1,35x, o otimizador recomenda um ajuste de +{hp:.1f} %.", "Deutsch": f"Für einen DSCR > 1,35x empfiehlt der Optimierer eine Preisanpassung von +{hp:.1f} %.", "Italiano": f"Per garantire un DSCR > 1,35x, il risolutore consiglia un adeguamento di +{hp:.1f} %.", "Nederlands": f"Voor een DSCR > 1,35x adviseert de solver een prijsaanpassing van +{hp:.1f} %."}.get(lang, f"To secure a DSCR > 1.35x, the solver recommends a +{hp:.1f}% pricing adjustment.")
     else:
