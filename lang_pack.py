@@ -74,8 +74,112 @@ LABELS = {
         "sign": "Executive Management —", "date_l": "Date :"
     }
 }
-LABELS["Español"] = LABELS["English"]
-LABELS["Português"] = LABELS["English"]
+LABELS["Español"] = {
+    "babel": "spanish", "main_title": r"INGENIERÍA FINANCIERA \& PLAN DE NEGOCIOS ESTRATÉGICO",
+    "lbl_struct": "Empresa / Promotor :", "lbl_loc": "Ubicación :", "lbl_sec": "Sector :",
+    "lbl_ref": "Norma Contable :", "sub_ref": "Estudio económico, actuarial y estratégico integral elaborado para comités de crédito e inversores institucionales.",
+    "sec1": "Resumen Ejecutivo y Tesis de Inversión", "k_inv": "Inversión Total :", "k_van": "VAN (Actualizado 10\%) :", "k_dscr": "Cobertura de Deuda (DSCR) :", "k_mc": "Probabilidad de Éxito :",
+    "sec2": "Estudio de Mercado, Análisis PESTEL y Posicionamiento", "sub_pest": "Análisis Macroambiental (PESTEL)",
+    "p1": r"Político \& Económico", "p2": r"Sociocultural \& Demanda", "p3": r"Tecnológico \& Ecológico", "p4": r"Marco Legal \& Regulatorio",
+    "sub_swot": "Matriz de Diagnóstico Estratégico (FODA)", "sw1": "FORTALEZAS", "sw2": "DEBILIDADES", "sw3": "OPORTUNIDADES", "sw4": "AMENAZAS",
+    "sec3": "Estrategia Comercial (4P) y Plan Operativo", "sub_4p": r"Marketing Mix (4P) \& Hitos Trimestrales",
+    "m1": r"Propuesta de Valor", "m2": r"Política de Precios", "m3": r"Canales B2B/B2C", "m4": "Cronograma (T1 a T4)",
+    "sec4": "Ingeniería Financiera y Proyecciones a 3 Años", "sub_pf": "Plan de Financiación Inicial",
+    "pf_e": "Aplicaciones", "pf_r": "Fuentes", "pf_m": "Monto", "pf_e1": "Activos Productivos y Equipos", "pf_e2": "Capital de Trabajo Inicial", "pf_et": "Total Aplicaciones",
+    "pf_r1": "Capital Propio (30 \%)", "pf_r2": "Financiación Bancaria (70 \%)", "pf_rt": "Total Fuentes",
+    "sub_cr": "Estado de Resultados Proyectado (3 Años)", "cr_p": "Conceptos Financieros", "y1": "Año 1", "y2": "Año 2", "y3": "Año 3",
+    "r_ca": "Ingresos Brutos", "r_ach": "Costos Directos", "r_mb": "Margen Bruto", "r_cs": "Gastos Operativos y Personal", "r_eb": "EBITDA", "r_af": "Amortizaciones e Intereses",
+    "r_is": "Impuesto sobre Sociedades", "r_rn": "Beneficio Neto", "r_cf": "Flujo de Caja Operativo",
+    "sub_emp": "Cuadro de Amortización del Préstamo", "e_c1": "Año", "e_c2": "Cuota", "e_c3": "Intereses", "e_c4": "Capital", "e_c5": "Saldo Pendiente",
+    "sub_tr": "Flujo de Caja Mensual Acumulado (Año 1)", "s1": "Semestre 1", "s2": "Semestre 2", "tr_l": "Caja",
+    "sub_g1": "Panel 1 : Trayectoria, Flujo de Caja, Cascada y Monte Carlo", "sub_g2": "Panel 2 : Análisis de Sensibilidad y Punto de Equilibrio",
+    "sec5": "Matriz de Riesgos y Conclusión para el Comité de Crédito", "sign": "Dirección General —", "date_l": "Fecha :"
+}
 
-for extra in ("Deutsch", "Italiano", "Nederlands", "العربية (Arabe)"):
-    LABELS[extra] = LABELS["English"]
+LABELS["Português"] = {
+    "babel": "portuguese", "main_title": r"ENGENHARIA FINANCEIRA \& PLANO DE NEGÓCIOS ESTRATÉGICO",
+    "lbl_struct": "Empresa / Promotor :", "lbl_loc": "Localização :", "lbl_sec": "Setor :",
+    "lbl_ref": "Norma Contábil :", "sub_ref": "Estudo econômico, atuarial e estratégico completo elaborado para comitês de crédito e investidores institucionais.",
+    "sec1": "Resumo Executivo e Tese de Investimento", "k_inv": "Investimento Total :", "k_van": "VPL (Descontado 10\%) :", "k_dscr": "Cobertura da Dívida (DSCR) :", "k_mc": "Probabilidade de Lucro :",
+    "sec2": "Estudo de Mercado, Análise PESTEL e Posicionamento", "sub_pest": "Análise Macroambiental (PESTEL)",
+    "p1": r"Político \& Econômico", "p2": r"Sociocultural \& Demanda", "p3": r"Tecnológico \& Ecológico", "p4": r"Quadro Legal \& Regulatório",
+    "sub_swot": "Matriz de Diagnóstico Estratégico (SWOT)", "sw1": "FORÇAS", "sw2": "FRAQUEZAS", "sw3": "OPORTUNIDADES", "sw4": "AMEAÇAS",
+    "sec3": "Estratégia Comercial (4P) e Plano Operacional", "sub_4p": r"Marketing Mix (4P) \& Marcos Trimestrais",
+    "m1": r"Proposta de Valor", "m2": r"Política de Preços", "m3": r"Canais B2B/B2C", "m4": "Cronograma (T1 a T4)",
+    "sec4": "Engenharia Financeira e Projeções a 3 Anos", "sub_pf": "Plano de Financiamento Inicial",
+    "pf_e": "Aplicações", "pf_r": "Fontes", "pf_m": "Valor", "pf_e1": "Ativos Produtivos e Equipamentos", "pf_e2": "Capital de Giro Inicial", "pf_et": "Total Aplicações",
+    "pf_r1": "Capital Próprio (30 \%)", "pf_r2": "Financiamento Bancário (70 \%)", "pf_rt": "Total Fontes",
+    "sub_cr": "Demonstração de Resultados Projetada (3 Anos)", "cr_p": "Rubricas Financeiras", "y1": "Ano 1", "y2": "Ano 2", "y3": "Ano 3",
+    "r_ca": "Receita Bruta", "r_ach": "Custos Diretos", "r_mb": "Margem Bruta", "r_cs": "Despesas Operacionais", "r_eb": "EBITDA", "r_af": "Depreciação e Juros",
+    "r_is": "Imposto de Renda", "r_rn": "Lucro Líquido", "r_cf": "Fluxo de Caixa Operacional",
+    "sub_emp": "Tabela de Amortização do Empréstimo", "e_c1": "Ano", "e_c2": "Prestação", "e_c3": "Juros", "e_c4": "Amortização", "e_c5": "Saldo Devedor",
+    "sub_tr": "Fluxo de Caixa Mensal Acumulado (Ano 1)", "s1": "Semestre 1", "s2": "Semestre 2", "tr_l": "Caixa",
+    "sub_g1": "Painel 1 : Trajetória, Fluxo de Caixa, Cascata e Monte Carlo", "sub_g2": "Painel 2 : Análise de Sensibilidade e Ponto de Equilíbrio",
+    "sec5": "Matriz de Riscos e Conclusão para o Comitê de Crédito", "sign": "Diretoria Executiva —", "date_l": "Data :"
+}
+LABELS["Deutsch"] = {
+    "babel": "ngerman", "main_title": r"FINANZ-ENGINEERING \& STRATEGISCHER BUSINESSPLAN",
+    "lbl_struct": "Unternehmen :", "lbl_loc": "Standort :", "lbl_sec": "Branche :",
+    "lbl_ref": "Rechnungslegung :", "sub_ref": "Umfassende wirtschaftliche, versicherungsmathematische und strategische Machbarkeitsstudie für Kreditausschüsse und Investoren.",
+    "sec1": "Executive Summary und Investitionsthese", "k_inv": "Gesamtinvestition :", "k_van": "Kapitalwert (NPV 10\%) :", "k_dscr": "Schuldendienstdeckung (DSCR) :", "k_mc": "Erfolgswahrscheinlichkeit :",
+    "sec2": "Marktanalyse, PESTEL und Positionierung", "sub_pest": "Makroumfeldanalyse (PESTEL)",
+    "p1": r"Politisch \& Wirtschaftlich", "p2": r"Soziokulturell \& Nachfrage", "p3": r"Technologisch \& Ökologisch", "p4": r"Rechtlicher Rahmen",
+    "sub_swot": "Strategische Diagnosematrix (SWOT)", "sw1": "STÄRKEN", "sw2": "SCHWÄCHEN", "sw3": "CHANCEN", "sw4": "RISIKEN",
+    "sec3": "Vertriebsstrategie (4P) und Betriebsplan", "sub_4p": r"Marketing-Mix (4P) \& Quartalsmeilensteine",
+    "m1": "Wertversprechen", "m2": "Preispolitik", "m3": "B2B/B2C-Kanäle", "m4": "Zeitplan (Q1 bis Q4)",
+    "sec4": "Finanzplanung und 3-Jahres-Prognosen", "sub_pf": "Anfänglicher Finanzierungsplan",
+    "pf_e": "Mittelverwendung", "pf_r": "Mittelherkunft", "pf_m": "Betrag", "pf_e1": "Anlagevermögen und Ausrüstung", "pf_e2": "Anfängliches Betriebskapital", "pf_et": "Gesamtverwendung",
+    "pf_r1": "Eigenkapital (30 \%)", "pf_r2": "Bankdarlehen (70 \%)", "pf_rt": "Gesamtherkunft",
+    "sub_cr": "Plan-Gewinn- und Verlustrechnung (3 Jahre)", "cr_p": "Finanzpositionen", "y1": "Jahr 1", "y2": "Jahr 2", "y3": "Jahr 3",
+    "r_ca": "Bruttoumsatz", "r_ach": "Direkte Kosten", "r_mb": "Bruttomarge", "r_cs": "Betriebs- und Personalkosten", "r_eb": "EBITDA", "r_af": "Abschreibungen und Zinsen",
+    "r_is": "Körperschaftsteuer", "r_rn": "Jahresüberschuss", "r_cf": "Operativer Cashflow",
+    "sub_emp": "Tilgungsplan des Bankdarlehens", "e_c1": "Jahr", "e_c2": "Annuität", "e_c3": "Zinsen", "e_c4": "Tilgung", "e_c5": "Restschuld",
+    "sub_tr": "Kumulierter monatlicher Cashflow (Jahr 1)", "s1": "Halbjahr 1", "s2": "Halbjahr 2", "tr_l": "Liquidität",
+    "sub_g1": "Dashboard 1 : 3-Jahres-Verlauf, Cashflow, Wasserfall und Monte Carlo", "sub_g2": "Dashboard 2 : Sensitivitätsanalyse und Break-Even-Punkt",
+    "sec5": "Risikomatrix und Fazit für den Kreditausschuss", "sign": "Geschäftsführung —", "date_l": "Datum :"
+}
+
+LABELS["Italiano"] = {
+    "babel": "italian", "main_title": r"INGEGNERIA FINANZIARIA \& BUSINESS PLAN STRATEGICO",
+    "lbl_struct": "Azienda / Promotore :", "lbl_loc": "Sede :", "lbl_sec": "Settore :",
+    "lbl_ref": "Principio Contabile :", "sub_ref": "Studio di fattibilità economico, attuariale e strategico completo redatto per comitati di credito e investitori istituzionali.",
+    "sec1": "Sintesi Esecutiva e Tesi di Investimento", "k_inv": "Investimento Totale :", "k_van": "VAN (Attualizzato 10\%) :", "k_dscr": "Copertura del Debito (DSCR) :", "k_mc": "Probabilità di Profitto :",
+    "sec2": "Analisi di Mercato, PESTEL e Posizionamento", "sub_pest": "Analisi Macroambientale (PESTEL)",
+    "p1": r"Politico \& Economico", "p2": r"Socioculturale \& Domanda", "p3": r"Tecnologico \& Ecologico", "p4": r"Quadro Legale \& Normativo",
+    "sub_swot": "Matrice Diagnostica Strategica (SWOT)", "sw1": "PUNTI DI FORZA", "sw2": "PUNTI DI DEBOLEZZA", "sw3": "OPPORTUNITÀ", "sw4": "MINACCE",
+    "sec3": "Strategia Commerciale (4P) e Piano Operativo", "sub_4p": r"Marketing Mix (4P) \& Traguardi Trimestrali",
+    "m1": "Proposta di Valore", "m2": "Politica dei Prezzi", "m3": "Canali B2B/B2C", "m4": "Cronoprogramma (T1 a T4)",
+    "sec4": "Ingegneria Finanziaria e Proiezioni a 3 Anni", "sub_pf": "Piano Finanziario Iniziale",
+    "pf_e": "Impieghi", "pf_r": "Fonti", "pf_m": "Importo", "pf_e1": "Investimenti Produttivi", "pf_e2": "Capitale Circolante Iniziale", "pf_et": "Totale Impieghi",
+    "pf_r1": "Capitale Proprio (30 \%)", "pf_r2": "Finanziamento Bancario (70 \%)", "pf_rt": "Totale Fonti",
+    "sub_cr": "Conto Economico Previsionale (3 Anni)", "cr_p": "Voci Finanziarie", "y1": "Anno 1", "y2": "Anno 2", "y3": "Anno 3",
+    "r_ca": "Ricavi Lordi", "r_ach": "Costi Diretti", "r_mb": "Margine Lordo", "r_cs": "Spese Operative e Personale", "r_eb": "EBITDA", "r_af": "Ammortamenti e Interessi",
+    "r_is": "Imposte sul Reddito", "r_rn": "Utile Netto", "r_cf": "Flusso di Cassa Operativo",
+    "sub_emp": "Piano di Ammortamento del Finanziamento", "e_c1": "Anno", "e_c2": "Rata", "e_c3": "Interessi", "e_c4": "Capitale", "e_c5": "Debito Residuo",
+    "sub_tr": "Flusso di Cassa Mensile Cumulato (Anno 1)", "s1": "Semestre 1", "s2": "Semestre 2", "tr_l": "Liquidità",
+    "sub_g1": "Pannello 1 : Traiettoria, Flusso di Cassa, Cascata e Monte Carlo", "sub_g2": "Pannello 2 : Analisi di Sensibilità e Punto di Pareggio",
+    "sec5": "Matrice dei Rischi e Conclusioni per il Comitato Crediti", "sign": "Direzione Generale —", "date_l": "Data :"
+}
+LABELS["Nederlands"] = {
+    "babel": "dutch", "main_title": r"FINANCIËLE ENGINEERING \& STRATEGISCH BUSINESSPLAN",
+    "lbl_struct": "Onderneming :", "lbl_loc": "Locatie :", "lbl_sec": "Sector :",
+    "lbl_ref": "Boekhoudnorm :", "sub_ref": "Uitgebreide economische, actuariële en strategische haalbaarheidsstudie opgesteld voor kredietcommissies en investeerders.",
+    "sec1": "Managementsamenvatting en Investeringsthese", "k_inv": "Totale Investering :", "k_van": "NCW (10\%) :", "k_dscr": "Schuldendekking (DSCR) :", "k_mc": "Winstkans (Monte Carlo) :",
+    "sec2": "Marktonderzoek, PESTEL-analyse en Positionering", "sub_pest": "Macro-omgevingsanalyse (PESTEL)",
+    "p1": r"Politiek \& Economisch", "p2": r"Sociaal-cultureel \& Vraag", "p3": r"Technologisch \& Ecologisch", "p4": r"Wettelijk Kader",
+    "sub_swot": "Strategische Diagnosematrix (SWOT)", "sw1": "STERKTEN", "sw2": "ZWAKTEN", "sw3": "KANSEN", "sw4": "BEDREIGINGEN",
+    "sec3": "Commerciële Strategie (4P) en Operationeel Plan", "sub_4p": r"Marketingmix (4P) \& Kwartaalmijlpalen",
+    "m1": "Waardepropositie", "m2": "Prijsbeleid", "m3": "B2B/B2C-kanalen", "m4": "Planning (K1 tot K4)",
+    "sec4": "Financiële Planning en 3-Jaarsprognoses", "sub_pf": "Initieel Financieringsplan",
+    "pf_e": "Bestedingen", "pf_r": "Middelen", "pf_m": "Bedrag", "pf_e1": "Productieve Activa en Apparatuur", "pf_e2": "Initieel Werkkapitaal", "pf_et": "Totaal Bestedingen",
+    "pf_r1": "Eigen Vermogen (30 \%)", "pf_r2": "Banklening (70 \%)", "pf_rt": "Totaal Middelen",
+    "sub_cr": "Geprognosticeerde Winst- en Verliesrekening (3 Jaar)", "cr_p": "Financiële Posten", "y1": "Jaar 1", "y2": "Jaar 2", "y3": "Jaar 3",
+    "r_ca": "Bruto-omzet", "r_ach": "Directe Kosten", "r_mb": "Brutomarge", "r_cs": "Operationele en Personeelskosten", "r_eb": "EBITDA", "r_af": "Afschrijvingen en Rente",
+    "r_is": "Vennootschapsbelasting", "r_rn": "Nettowinst", "r_cf": "Operationele Kasstroom",
+    "sub_emp": "Aflossingsschema van de Lening", "e_c1": "Jaar", "e_c2": "Annuïteit", "e_c3": "Rente", "e_c4": "Aflossing", "e_c5": "Restschuld",
+    "sub_tr": "Cumulatieve Maandelijkse Kasstroom (Jaar 1)", "s1": "Halfjaar 1", "s2": "Halfjaar 2", "tr_l": "Kaspositie",
+    "sub_g1": "Dashboard 1 : 3-Jaarstraject, Kasstroom, Waterval en Monte Carlo", "sub_g2": "Dashboard 2 : Gevoeligheidsanalyse en Break-Evenpunt",
+    "sec5": "Risicomatrix en Conclusie voor de Kredietcommissie", "sign": "Directie —", "date_l": "Datum :"
+}
+
+
