@@ -88,7 +88,7 @@ def export_excel(nom, titre, dev, fin):
     wb = Workbook(); ws = wb.active; ws.title = "Compte de Resultat"
     hdr = PatternFill("solid", fgColor="1A5276"); f_w = Font(color="FFFFFF", bold=True)
     ws.append([f"{nom} - {titre} ({dev})", "An 1", "An 2", "An 3"])
-    for c in ws: c.fill = hdr; c.font = f_w
+    for c in ws[1]: c.fill = hdr; c.font = f_w
     ca1, ca2, ca3 = fin["ca"]; ach1, ach2, ach3 = fin["ach"]; cs1, cs2, cs3 = fin["cs"]
     imp1, imp2, imp3 = fin["imp"]; _, _, _, i1, _, _, i2, _, _, i3 = fin["emp"]
     ws.append(["Chiffre d Affaires", round(ca1), round(ca2), round(ca3)])
