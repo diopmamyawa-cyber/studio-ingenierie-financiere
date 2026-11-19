@@ -195,6 +195,26 @@ def build_all(lang, titre, nom, lieu, sec, norme, desc, inv, dev, prof, c1, c2, 
         t8 = f"Chart 1 tracks revenue scaling from {fmt(ca1)} to {fmt(ca3)} {dev_c}. Chart 2 confirms positive cumulative cash flow across all 12 months. Chart 3 illustrates profit conversion, and Chart 4 (1,000-run Merton jump-diffusion simulation) demonstrates a {fin['proba']:.1f} percent survival probability and a 95 percent CVaR of {fmt(fin['cvar'])} {dev_c}."
         t8b = f"Chart 5 (Tornado Sensitivity Analysis) evaluates net income resilience under a 15 percent shock, while Chart 6 pinpoints the break-even threshold at {fmt(fin['sr'])} {dev_c}."
         t9 = f"Operational and credit risks are mitigated through multi-supplier sourcing and milestone-based client invoicing. With a payback period of {duree_roi} and a {fin['dscr']:.2f}x DSCR, this project meets institutional lending standards."
+            if CLE_API:
+        client = genai.Client(api_key=CLE_API)
+        ctx = f"Projet: {titre} | Entreprise: {nom} | Lieu: {lieu} | Secteur: {sec} | Atouts: {desc} | Norme: {norme} | Macro: {macro} | Inv={fmt(inv)} {dev}, DSCR={fin['dscr']:.2f}x, CA1={fmt(ca1)}, CA3={fmt(ca3)}, EBE1={fmt(eb1)}, RN1={fmt(rn1)}, RN3={fmt(rn3)}, VAN={fmt(fin['van'])}, TRI={fin['tri']:.1f}%, SR={fmt(fin['sr'])}, ROI={duree_roi}, SurvieMerton={fin['proba']:.1f}%, CVaR={fmt(fin['cvar'])}."
+        rl = f"Tu es Associe Senior dans un cabinet d'audit financier international. Redige imperativement et integralement en {lang} avec un style humain, institutionnel, pedagogique et extremement argumente. Interdiction absolue d'utiliser des puces, du markdown, des asterisques, des dieses, des dollars ou le symbole %. Uniquement des paragraphes complets et fluides."
+        for idx, pr in (
+            (1, f"{rl}\n{ctx}\nRedige la SECTION 1 (Synthese Executive et These d'Investissement) en 3 grands paragraphes detailles (450 mots)."),
+            (2, f"{rl}\n{ctx}\nRedige la SECTION 2 (Etude de Marche Approfondie et Positionnement) en 3 grands paragraphes (450 mots)."),
+            (7, f"{rl}\n{ctx}\nRedige la SECTION 3 (Strategie Commerciale et Plan Operationnel) en 3 grands paragraphes (420 mots)."),
+            (8, f"{rl}\n{ctx}\nRedige l'INTERPRETATION PEDAGOGIQUE DES 4 PREMIERS GRAPHIQUES (Trajectoire 3 ans, Tresorerie 12 mois, Cascade et Simulation Merton a {fin['proba']:.1f} pour cent) en 4 paragraphes distincts (480 mots)."),
+            (82, f"{rl}\n{ctx}\nRedige l'INTERPRETATION PEDAGOGIQUE DES GRAPHIQUES 5 ET 6 (Diagramme en Tornade et Point Mort a {fmt(fin['sr'])} {dev}) en 3 paragraphes clairs (380 mots)."),
+            (9, f"{rl}\n{ctx}\nRedige la SECTION 5 (Cartographie des Risques et Conclusion Bancaire) en 3 grands paragraphes persuasifs (420 mots).")
+        ):
+            res = ask_ai(client, pr)
+            if res:
+                if idx == 1: t1 = clean_latex(res)
+                elif idx == 2: t2 = clean_latex(res)
+                elif idx == 7: t7 = clean_latex(res)
+                elif idx == 8: t8 = clean_latex(res)
+                elif idx == 82: t8b = clean_latex(res)
+                elif idx == 9: t9 = clean_latex(res)
     with open("template.tex", "r", encoding="utf-8") as f: tex = f.read()
     c1_clean = c1.replace("#", "").upper(); c2_clean = c2.replace("#", "").upper()
     tex = tex.replace("[[COVER_BLOCK]]", build_cover(style)).replace("[[BOX_ARC]]", "6pt" if ("2." in style or "4." in style) else "0pt")
