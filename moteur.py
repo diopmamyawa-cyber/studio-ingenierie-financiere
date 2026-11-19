@@ -98,7 +98,7 @@ def build_cover(style):
         return r"""\begin{titlepage}\centering\vspace*{1.2cm}\begin{tcolorbox}[colback=p,colframe=p,arc=12pt,width=0.55\textwidth]\centering{\color{white}\textbf{VENTURE & INVESTMENT MEMORANDUM}}\end{tcolorbox}\vspace*{1.0cm}{\Huge \textbf{\color{s} [[TITRE]]}}\\[0.6cm]{\Large \textbf{\textcolor{p}{[[NOM_MAJ]]}}}\\[1.2cm]{\large \textbf{[[LBL_LOC]]} [[LIEU]] \quad $\bullet$ \quad \textbf{[[LBL_SEC]]} [[SEC]]}\\[1.8cm]\begin{tcolorbox}[colback=bg,colframe=s,arc=10pt,title=\textbf{[[LBL_REF]] [[NORME]]}][[SUB_REF]]\end{tcolorbox}\vfill{\large \today}\end{titlepage}"""
     return r"""\begin{titlepage}\centering\vspace*{1.5cm}{\Large \textbf{\textcolor{p}{[[NOM_MAJ]]}}}\\[0.6cm]{\color{p}\rule{\linewidth}{2.5pt}}\\[0.8cm]{\Huge \textbf{\color{s} [[MAIN_TITLE]]}}\\[0.5cm]{\color{p}\rule{\linewidth}{2.5pt}}\\[1.5cm]{\LARGE \textbf{\color{s} [[TITRE]]}}\\[1.2cm]{\large \textbf{[[LBL_STRUCT]]} [[NOM]] \quad | \quad \textbf{[[LBL_LOC]]} [[LIEU]]}\\[0.4cm]{\large \textbf{[[LBL_SEC]]} [[SEC]]}\\[2cm]\begin{tcolorbox}[colback=bg,colframe=p,title=\textbf{[[LBL_REF]] [[NORME]]}][[SUB_REF]]\end{tcolorbox}\vfill{\large \today}\end{titlepage}"""
 
-def export_excel(nom, titre, dev, inv, fin):
+def export_excel(nom, titre, dev, fin):
     wb = Workbook()
     ws = wb.active; ws.title = "Compte de Resultat"
     hdr = PatternFill("solid", fgColor="1A5276"); f_w = Font(color="FFFFFF", bold=True)
