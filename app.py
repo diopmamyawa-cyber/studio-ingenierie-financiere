@@ -18,7 +18,7 @@ section[data-testid="stSidebar"] {background-color: #FFFFFF; border-right: 1px s
 .opt-alert {background:#ECFDF5; border-left:4px solid #10B981; padding:14px 18px; border-radius:10px; color:#065F46; margin:12px 0;}
 .pay-card {background:linear-gradient(135deg, #0F172A, #1E3A8A); color:#FFFFFF; padding:26px; border-radius:18px; margin-top:18px;}
 h1, h2, h3 {color:#0F172A !important; font-weight:800 !important;}
-div[data-testid="stMetricValue"] {color:#1D4ED8 !important; font-weight:800 !important;}
+div[data-testid="stMetricValue"] {color:#1D4ED8 !important; font-weight:800 !important; font-size:1.32rem !important;}
 div.stButton>button:first-child {background:linear-gradient(90deg, #1D4ED8, #2563EB) !important; color:#FFFFFF !important; font-weight:700 !important; border:none !important; border-radius:10px !important; padding:0.7rem 1.4rem !important; box-shadow:0 4px 12px rgba(37,99,235,0.25) !important;}
 </style>""")
 
