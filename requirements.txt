@@ -1,6 +1,8 @@
 streamlit
+numpy
+matplotlib
+google-genai
 pdf2image
 Pillow
-matplotlib
-numpy
-google-genai
+openpyxl
+qrcode[pil]
