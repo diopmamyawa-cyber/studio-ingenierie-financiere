@@ -189,9 +189,14 @@ def build_all(lang, titre, nom, lieu, sec, norme, desc, inv, dev, prof, c1, c2, 
         t8 = f"Detailed interpretation of the first analytical dashboard demonstrates the financial resilience of the venture across four complementary dimensions.\n\nIn Chart 1 (3-Year Trajectory), revenue expands from {fmt(ca1)} to {fmt(ca3)} {dev_c} while fixed overhead remains tightly controlled, lifting net income from {fmt(rn1)} to {fmt(rn3)} {dev_c}. In Chart 2 (Cumulative Cash Flow), the upward trajectory confirms positive monthly liquidity throughout the first twelve months.\n\nIn Chart 3 (Profitability Waterfall), each bar illustrates value conversion from revenue to gross margin ({fmt(mb1)} {dev_c}), EBITDA ({fmt(eb1)} {dev_c}), and net profit ({fmt(rn1)} {dev_c}). Finally, Chart 4 (1,000-run Merton jump-diffusion simulation) establishes a {fin['proba']:.1f} percent survival probability and a 95 percent CVaR of {fmt(fin['cvar'])} {dev_c}."
         t8b = f"The second analytical dashboard deepens risk assessment through two standard institutional banking audit tools.\n\nIn Chart 5 (Tornado Sensitivity Chart), net income elasticity is stress-tested against a plus or minus 15 percent shock across pricing/volume, direct costs, and payroll.\n\nIn Chart 6 (Break-Even Analysis), the intersection between total revenue and total cost curves occurs at {fmt(fin['sr'])} {dev_c}, confirming a substantial margin of safety."
         t9 = f"A comprehensive operational, commercial, and financial risk matrix is embedded into {clean_latex(nom)}'s management framework. Supply-chain risk is mitigated through multi-vendor sourcing and strategic buffer inventory.\n\nReceivables risk is strictly controlled via upfront customer deposits, milestone billing, and weekly aging reviews.\n\nIn conclusion, the alignment between capital expenditure, strong debt coverage ({fin['dscr']:.2f}x DSCR), rapid payback in {duree_roi}, and stochastic stress-test resilience positions this project as a bankable investment opportunity."
-    prompt_ai = f"""You are a Senior Partner at an international financial advisory firm. Write strictly and exclusively in {lang} with an institutional, rigorous, and deeply analytical tone. Never use bullet points, markdown, asterisks, hashtags, dollar signs, or the % symbol. Write complete, rich paragraphs.
+       lbl = dict(LABELS.get(lang, LABELS["Français"]))
+    lbl_block = "\n".join(f"{k}={v}" for k, v in lbl.items() if k != "babel")
+    prompt_ai = f"""You are a Senior Partner at an international financial advisory firm. Translate and write strictly and exclusively in {lang}. Never use bullet points, markdown, asterisks, hashtags, dollar signs, or the % symbol.
 Project: {titre} | Company: {nom} | Location: {lieu} | Sector: {sec} | Strengths: {desc} | Standard: {norme} | CapEx={fmt(inv)} {dev}, DSCR={fin['dscr']:.2f}x, RevY1={fmt(ca1)}, RevY3={fmt(ca3)}, EBITDA1={fmt(eb1)}, NetY1={fmt(rn1)}, NetY3={fmt(rn3)}, NPV={fmt(fin['van'])}, IRR={fin['tri']:.1f}%, BreakEven={fmt(fin['sr'])}, Payback={duree_roi}, Survival={fin['proba']:.1f}%, CVaR={fmt(fin['cvar'])}.
-Output the 6 sections using these exact tags:
+First translate these labels into {lang} keeping exact keys:
+[[LBL]]
+{lbl_block}
+Then write 6 rich, detailed sections in {lang} using exact tags:
 [[SEC1]] 3 detailed paragraphs (450 words) on Executive Summary and Investment Thesis.
 [[SEC2]] 3 detailed paragraphs (450 words) on Market Research, Macro Dynamics and Competitive Positioning.
 [[SEC3]] 3 detailed paragraphs (420 words) on Commercial Strategy, Pricing and Operational Execution Plan.
@@ -200,20 +205,31 @@ Output the 6 sections using these exact tags:
 [[SEC5]] 3 detailed paragraphs (420 words) on Risk Mitigation Matrix and Credit Committee Conclusion."""
     ai_out = ask_ai_full(prompt_ai)
     if ai_out and "[[SEC5]]" in ai_out:
-        try:
-            t1 = clean_latex(ai_out.split("[[SEC1]]")[1].split("[[SEC2]]")[0].strip())
-            t2 = clean_latex(ai_out.split("[[SEC2]]")[1].split("[[SEC3]]")[0].strip())
-            t7 = clean_latex(ai_out.split("[[SEC3]]")[1].split("[[SEC4A]]")[0].strip())
-            t8 = clean_latex(ai_out.split("[[SEC4A]]")[1].split("[[SEC4B]]")[0].strip())
-            t8b = clean_latex(ai_out.split("[[SEC4B]]")[1].split("[[SEC5]]")[0].strip())
-            t9 = clean_latex(ai_out.split("[[SEC5]]")[1].strip())
-        except Exception: pass
+        if "[[LBL]]" in ai_out:
+            _, _, after_lbl = ai_out.partition("[[LBL]]")
+            lbl_txt, _, _ = after_lbl.partition("[[SEC1]]")
+            for line in lbl_txt.strip().splitlines():
+                if "=" in line:
+                    lk, _, lv = line.partition("=")
+                    lk = lk.strip()
+                    if lk in lbl and lv.strip(): lbl[lk] = clean_latex(lv.strip())
+        _, _, r1_s = ai_out.partition("[[SEC1]]"); s1, _, _ = r1_s.partition("[[SEC2]]")
+        _, _, r2_s = ai_out.partition("[[SEC2]]"); s2, _, _ = r2_s.partition("[[SEC3]]")
+        _, _, r3_s = ai_out.partition("[[SEC3]]"); s3, _, _ = r3_s.partition("[[SEC4A]]")
+        _, _, r4_s = ai_out.partition("[[SEC4A]]"); s4a, _, _ = r4_s.partition("[[SEC4B]]")
+        _, _, r5_s = ai_out.partition("[[SEC4B]]"); s4b, _, _ = r5_s.partition("[[SEC5]]")
+        _, _, s5 = ai_out.partition("[[SEC5]]")
+        if len(s1.strip()) > 80: t1 = clean_latex(s1.strip())
+        if len(s2.strip()) > 80: t2 = clean_latex(s2.strip())
+        if len(s3.strip()) > 80: t7 = clean_latex(s3.strip())
+        if len(s4a.strip()) > 80: t8 = clean_latex(s4a.strip())
+        if len(s4b.strip()) > 80: t8b = clean_latex(s4b.strip())
+        if len(s5.strip()) > 80: t9 = clean_latex(s5.strip())
     with open("template.tex", "r", encoding="utf-8") as f: tex = f.read()
     c1_clean = c1.replace("#", "").upper(); c2_clean = c2.replace("#", "").upper()
     opt_title = "Optimisation Stochastique Sous Contraintes (Solveur Quantitatif)" if lang == "Français" else "Stochastic Constrained Optimization (Quantitative Solver)"
     tex = tex.replace("[[COVER_BLOCK]]", build_cover(style, lang)).replace("[[BOX_ARC]]", "6pt" if ("2." in style or "4." in style) else "0pt").replace("[[OPT_TITLE]]", opt_title)
     ach1, ach2, ach3 = fin["ach"]; cs1, cs2, cs3 = fin["cs"]; imp1, imp2, imp3 = fin["imp"]; cf1, cf2, cf3 = fin["caf"]
-    lbl = LABELS.get(lang, LABELS["Français"])
     for lk, lv in lbl.items(): tex = tex.replace(f"[[{lk.upper()}]]", lv)
     for k, v in (("[[C1]]", c1_clean), ("[[C2]]", c2_clean), ("[[NOM]]", clean_latex(nom)), ("[[NOM_MAJ]]", clean_latex(nom).upper()), ("[[TITRE]]", clean_latex(titre)), ("[[LIEU]]", lieu_c), ("[[SEC]]", sec_c), ("[[NORME]]", clean_latex(norme)), ("[[DEV]]", dev_c), ("[[INV]]", fmt(inv)), ("[[VAN]]", fmt(fin["van"])), ("[[TRI]]", f"{fin['tri']:.1f}"), ("[[PROBA]]", f"{fin['proba']:.1f}"), ("[[CVAR]]", fmt(fin["cvar"])), ("[[OPT_MSG]]", clean_latex(fin["opt_msg"])), ("[[DSCR]]", f"{fin['dscr']:.2f}"), ("[[EMP_MAT]]", fmt(inv*0.75)), ("[[EMP_BFR]]", fmt(inv*0.25)), ("[[RES_FP]]", fmt(inv*0.30)), ("[[RES_EMP]]", fmt(emp)), ("[[PEST1]]", clean_latex(p1)), ("[[PEST2]]", clean_latex(p2)), ("[[PEST3]]", clean_latex(p3)), ("[[PEST4]]", clean_latex(p4)), ("[[MK1]]", clean_latex(mk1)), ("[[MK2]]", clean_latex(mk2)), ("[[MK3]]", clean_latex(mk3)), ("[[MK4]]", clean_latex(mk4)), ("[[T1]]", t1), ("[[T2]]", t2), ("[[T3]]", t3), ("[[T4]]", t4), ("[[T5]]", t5), ("[[T6]]", t6), ("[[T7]]", t7), ("[[T8]]", t8), ("[[T8B]]", t8b), ("[[T9]]", t9), ("[[CA1]]", fmt(ca1)), ("[[CA2]]", fmt(ca2)), ("[[CA3]]", fmt(ca3)), ("[[ACH1]]", fmt(ach1)), ("[[ACH2]]", fmt(ach2)), ("[[ACH3]]", fmt(ach3)), ("[[MB1]]", fmt(mb1)), ("[[MB2]]", fmt(mb2)), ("[[MB3]]", fmt(mb3)), ("[[CS1]]", fmt(cs1)), ("[[CS2]]", fmt(cs2)), ("[[CS3]]", fmt(cs3)), ("[[EB1]]", fmt(eb1)), ("[[EB2]]", fmt(eb2)), ("[[EB3]]", fmt(eb3)), ("[[AF1]]", fmt(fin["amort"]+i1)), ("[[AF2]]", fmt(fin["amort"]+i2)), ("[[AF3]]", fmt(fin["amort"]+i3)), ("[[IMP1]]", fmt(imp1)), ("[[IMP2]]", fmt(imp2)), ("[[IMP3]]", fmt(imp3)), ("[[RN1]]", fmt(rn1)), ("[[RN2]]", fmt(rn2)), ("[[RN3]]", fmt(rn3)), ("[[CF1]]", fmt(cf1)), ("[[CF2]]", fmt(cf2)), ("[[CF3]]", fmt(cf3)), ("[[ANN]]", fmt(ann)), ("[[I1]]", fmt(i1)), ("[[CP1]]", fmt(cp1)), ("[[R1]]", fmt(r1)), ("[[I2]]", fmt(i2)), ("[[CP2]]", fmt(cp2)), ("[[R2]]", fmt(r2)), ("[[I3]]", fmt(i3)), ("[[CP3]]", fmt(cp3)), ("[[TM1]]", " & ".join(fmt(v) for v in fin["treso"][:6])), ("[[TM2]]", " & ".join(fmt(v) for v in fin["treso"][6:]))):
         tex = tex.replace(k, v)
