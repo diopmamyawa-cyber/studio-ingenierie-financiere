@@ -79,7 +79,7 @@ elif "2." in menu:
         st.session_state["hex1"] = ca.color_picker("Couleur Principale", st.session_state["hex1"])
         st.session_state["hex2"] = cb.color_picker("Couleur Secondaire", st.session_state["hex2"])
         l1, l2 = st.columns(2)
-        st.session_state["lang"] = l1.selectbox("Langue", ("Français", "English", "Español", "Português", "Deutsch", "Italiano", "Nederlands", "العربية (Arabe)"))
+        st.session_state["lang"] = l1.selectbox("Langue", ("Français", "English", "Español", "Português", "Deutsch", "Italiano", "Nederlands"))
         st.session_state["dev"] = l2.selectbox("Devise", ("F CFA (XOF - UEMOA)", "F CFA (XAF - CEMAC)", "EUR (€)", "USD ($)", "CAD ($)", "GBP (£)", "MAD (DH)"))
         st.session_state["norme"] = st.selectbox("Référentiel Comptable", ("SYSCOHADA Révisé", "IFRS International", "US GAAP"))
     with col2:
