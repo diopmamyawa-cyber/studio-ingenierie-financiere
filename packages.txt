@@ -8,6 +8,6 @@ texlive-lang-spanish
 texlive-lang-portuguese
 texlive-lang-german
 texlive-lang-italian
-texlive-lang-dutch
+texlive-lang-european
 texlive-lang-arabic
 poppler-utils
