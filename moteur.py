@@ -1,7 +1,6 @@
 from lang_pack import LABELS
 import numpy as np, matplotlib.pyplot as plt, re, subprocess, os
 from openpyxl import Workbook
-from openpyxl.styles import Font, PatternFill
 from google import genai
 from google.genai import types
 
@@ -16,21 +15,22 @@ def fmt(val):
     if isinstance(val, tuple): val = next(iter(val))
     return f"{val:,.0f}".replace(",", " ")
 
-def format_duree(ans):
-    val_str = f"{ans:.1f}".replace(".", ",")
-    return f"{val_str} {'an' if ans < 2.0 else 'ans'}"
+def format_duree(ans, lang="Français"):
+    if lang == "Français":
+        return f"{f'{ans:.1f}'.replace('.', ',')} {'an' if ans < 2.0 else 'ans'}"
+    return f"{ans:.1f} {'year' if ans < 2.0 else 'years'}"
 
-def get_macro(devise, lieu=""):
+def get_macro(devise, lieu="", lang="Français"):
     low = lieu.lower()
+    if lang != "Français":
+        return f"International & Regional Macroeconomic Framework ({lieu}): Aligned with Basel III solvency standards and {devise} monetary policy."
     if "XAF" in devise or any(p in low for p in ("cameroun", "gabon", "congo", "tchad", "centrafrique")):
         return "Zone CEMAC (BEAC) : Taux directeur BEAC de 5,00 %, cadre prudentiel COBAC et croissance regionale estimee a 4,6 % en 2026."
     if "CFA" in devise or "XOF" in devise:
         return "Zone UEMOA (BCEAO) : Taux directeur BCEAO de 3,50 % a 5,50 %, croissance du PIB regional estimee a 5,8 % en 2026."
-    if "EUR" in devise:
-        return "Zone Euro (BCE) : Taux directeur stabilise autour de 2,75 %, politiques actives de soutien aux PME."
     return "Marches Internationaux : Cadre macroeconomique aligne sur les standards de solvabilite Bale III et IFRS."
 
-def compute_model(inv, profil, choc_ca=0.0, choc_cout=0.0, taux_emp=0.09):
+def compute_model(inv, profil, choc_ca=0.0, choc_cout=0.0, taux_emp=0.09, lang="Français"):
     c_ca = 2.35 if "Réaliste" in profil else (1.85 if "Prudent" in profil else 2.95)
     g = 0.22 if "Réaliste" in profil else (0.14 if "Prudent" in profil else 0.34)
     ca1 = inv * c_ca * (1 + choc_ca / 100.0)
@@ -70,73 +70,40 @@ def compute_model(inv, profil, choc_ca=0.0, choc_cout=0.0, taux_emp=0.09):
     dscr = caf1 / ann if ann > 0 else 0
     if dscr < 1.35 and ann > 0:
         hp = min(18.0, max(2.0, (((1.35 * ann) - caf1) / max(1, ca1)) * 100))
-        opt_msg = f"Pour securiser un DSCR bancaire superieur a 1,35x, le solveur recommande une optimisation tarifaire de +{hp:.1f} % ou un plafonnement de la dette a {fmt(emp * 0.85)}."
+        opt_msg = f"Pour securiser un DSCR bancaire superieur a 1,35x, le solveur recommande une optimisation tarifaire de +{hp:.1f} %." if lang == "Français" else f"To secure a DSCR above 1.35x, the solver recommends a +{hp:.1f}% pricing adjustment or debt cap at {fmt(emp * 0.85)}."
     else:
-        opt_msg = f"Structure optimale validee : le ratio DSCR de {dscr:.2f}x et la CVaR (95 %) de {fmt(cvar_95)} respectent les contraintes prudentielles."
+        opt_msg = f"Structure optimale validee : le ratio DSCR de {dscr:.2f}x et la CVaR (95 %) de {fmt(cvar_95)} respectent les contraintes prudentielles." if lang == "Français" else f"Optimal structure validated: DSCR of {dscr:.2f}x and 95% CVaR of {fmt(cvar_95)} meet institutional lending covenants."
     return {"ca": (ca1, ca2, ca3), "ach": (ach1, ach2, ach3), "mb": (mb1, mb2, mb3), "cs": (cs1, cs2, cs3), "ebe": (ebe1, ebe2, ebe3), "amort": amort, "imp": (imp1, imp2, imp3), "rn": (rn1, rn2, rn3), "caf": (caf1, caf2, caf3), "emp": (emp, ann, cap1, i1, r1, cap2, i2, r2, cap3, i3), "treso": treso, "sim": sim_rn, "proba": proba, "cvar": cvar_95, "opt_msg": opt_msg, "van": van, "tri": tri, "sr": sr, "roi": roi, "dscr": dscr}
-def build_cover(style):
+def build_cover(style, lang="Français"):
+    tag = "DOSSIER D'INVESTISSEMENT" if lang == "Français" else "INVESTMENT MEMORANDUM"
     if "2." in style:
-        return "\\begin{titlepage}\\noindent\\begin{minipage}[t]{0.04\\textwidth}{\\color{p}\\rule{8pt}{23cm}}\\end{minipage}\\hfill\\begin{minipage}[t]{0.92\\textwidth}\\vspace*{1.5cm}{\\large \\textbf{\\textcolor{p}{DOSSIER D'INVESTISSEMENT -- [[NOM_MAJ]]}}}\\\\[0.5cm]{\\LARGE \\textbf{\\color{s} [[MAIN_TITLE]]}}\\\\[0.6cm]{\\color{p}\\rule{6cm}{3pt}}\\\\[1.2cm]{\\Large \\textbf{\\color{s} [[TITRE]]}}\\\\[1.2cm]{\\large \\textbf{[[LBL_STRUCT]]} [[NOM]]}\\\\{\\large \\textbf{[[LBL_LOC]]} [[LIEU]] \\quad | \\quad \\textbf{[[LBL_SEC]]} [[SEC]]}\\\\[1.8cm]\\begin{tcolorbox}[colback=bg,colframe=p,arc=6pt,title=\\textbf{[[LBL_REF]] [[NORME]]}][[SUB_REF]]\\end{tcolorbox}\\vfill{\\large \\today}\\end{minipage}\\end{titlepage}"
+        return "\\begin{titlepage}\\noindent\\begin{minipage}[t]{0.04\\textwidth}{\\color{p}\\rule{8pt}{23cm}}\\end{minipage}\\hfill\\begin{minipage}[t]{0.92\\textwidth}\\vspace*{1.5cm}{\\large \\textbf{\\textcolor{p}{" + tag + " -- [[NOM_MAJ]]}}}\\\\[0.5cm]{\\LARGE \\textbf{\\color{s} [[MAIN_TITLE]]}}\\\\[0.6cm]{\\color{p}\\rule{6cm}{3pt}}\\\\[1.2cm]{\\Large \\textbf{\\color{s} [[TITRE]]}}\\\\[1.2cm]{\\large \\textbf{[[LBL_STRUCT]]} [[NOM]]}\\\\{\\large \\textbf{[[LBL_LOC]]} [[LIEU]] \\quad | \\quad \\textbf{[[LBL_SEC]]} [[SEC]]}\\\\[1.8cm]\\begin{tcolorbox}[colback=bg,colframe=p,arc=6pt,title=\\textbf{[[LBL_REF]] [[NORME]]}][[SUB_REF]]\\end{tcolorbox}\\vfill{\\large \\today}\\end{minipage}\\end{titlepage}"
     if "3." in style:
-        return "\\begin{titlepage}\\begin{tcolorbox}[colback=s,colframe=s,arc=0pt,left=15pt,right=15pt,top=20pt,bottom=20pt]{\\color{white}\\large \\textbf{[[NOM_MAJ]]}}\\\\[0.4cm]{\\color{white}\\LARGE \\textbf{[[MAIN_TITLE]]}}\\\\[0.3cm]{\\color{bg}\\large [[TITRE]]}\\end{tcolorbox}\\vspace*{1.5cm}\\centering{\\large \\textbf{[[LBL_STRUCT]]} [[NOM]] \\quad | \\quad \\textbf{[[LBL_LOC]]} [[LIEU]]}\\\\[0.4cm]{\\large \\textbf{[[LBL_SEC]]} [[SEC]]}\\\\[1.5cm]\\begin{tcolorbox}[colback=bg,colframe=p,arc=0pt,title=\\textbf{AUDIT & CONFORMITE : [[NORME]]}][[SUB_REF]]\\end{tcolorbox}\\vfill{\\large \\today}\\end{titlepage}"
+        return "\\begin{titlepage}\\begin{tcolorbox}[colback=s,colframe=s,arc=0pt,left=15pt,right=15pt,top=20pt,bottom=20pt]{\\color{white}\\large \\textbf{[[NOM_MAJ]]}}\\\\[0.4cm]{\\color{white}\\LARGE \\textbf{[[MAIN_TITLE]]}}\\\\[0.3cm]{\\color{bg}\\large [[TITRE]]}\\end{tcolorbox}\\vspace*{1.5cm}\\centering{\\large \\textbf{[[LBL_STRUCT]]} [[NOM]] \\quad | \\quad \\textbf{[[LBL_LOC]]} [[LIEU]]}\\\\[0.4cm]{\\large \\textbf{[[LBL_SEC]]} [[SEC]]}\\\\[1.5cm]\\begin{tcolorbox}[colback=bg,colframe=p,arc=0pt,title=\\textbf{[[LBL_REF]] [[NORME]]}][[SUB_REF]]\\end{tcolorbox}\\vfill{\\large \\today}\\end{titlepage}"
     if "4." in style:
-        return "\\begin{titlepage}\\centering\\vspace*{1.2cm}\\begin{tcolorbox}[colback=p,colframe=p,arc=12pt,width=0.55\\textwidth]\\centering{\\color{white}\\textbf{VENTURE & INVESTMENT MEMORANDUM}}\\end{tcolorbox}\\vspace*{1.0cm}{\\LARGE \\textbf{\\color{s} [[TITRE]]}}\\\\[0.6cm]{\\Large \\textbf{\\textcolor{p}{[[NOM_MAJ]]}}}\\\\[1.2cm]{\\large \\textbf{[[LBL_LOC]]} [[LIEU]] \\quad $\\bullet$ \\quad \\textbf{[[LBL_SEC]]} [[SEC]]}\\\\[1.8cm]\\begin{tcolorbox}[colback=bg,colframe=s,arc=10pt,title=\\textbf{[[LBL_REF]] [[NORME]]}][[SUB_REF]]\\end{tcolorbox}\\vfill{\\large \\today}\\end{titlepage}"
+        return "\\begin{titlepage}\\centering\\vspace*{1.2cm}\\begin{tcolorbox}[colback=p,colframe=p,arc=12pt,width=0.55\\textwidth]\\centering{\\color{white}\\textbf{" + tag + "}}\\end{tcolorbox}\\vspace*{1.0cm}{\\LARGE \\textbf{\\color{s} [[TITRE]]}}\\\\[0.6cm]{\\Large \\textbf{\\textcolor{p}{[[NOM_MAJ]]}}}\\\\[1.2cm]{\\large \\textbf{[[LBL_LOC]]} [[LIEU]] \\quad $\\bullet$ \\quad \\textbf{[[LBL_SEC]]} [[SEC]]}\\\\[1.8cm]\\begin{tcolorbox}[colback=bg,colframe=s,arc=10pt,title=\\textbf{[[LBL_REF]] [[NORME]]}][[SUB_REF]]\\end{tcolorbox}\\vfill{\\large \\today}\\end{titlepage}"
     return "\\begin{titlepage}\\centering\\vspace*{1.5cm}{\\Large \\textbf{\\textcolor{p}{[[NOM_MAJ]]}}}\\\\[0.6cm]{\\color{p}\\rule{\\linewidth}{2.5pt}}\\\\[0.8cm]{\\LARGE \\textbf{\\color{s} [[MAIN_TITLE]]}}\\\\[0.5cm]{\\color{p}\\rule{\\linewidth}{2.5pt}}\\\\[1.5cm]{\\Large \\textbf{\\color{s} [[TITRE]]}}\\\\[1.2cm]{\large \\textbf{[[LBL_STRUCT]]} [[NOM]] \\quad | \\quad \\textbf{[[LBL_LOC]]} [[LIEU]]}\\\\[0.4cm]{\large \\textbf{[[LBL_SEC]]} [[SEC]]}\\\\[2cm]\\begin{tcolorbox}[colback=bg,colframe=p,title=\\textbf{[[LBL_REF]] [[NORME]]}][[SUB_REF]]\\end{tcolorbox}\\vfill{\\large \\today}\\end{titlepage}"
 
 def export_excel(nom, titre, dev, fin):
-    wb = Workbook(); ws = wb.active; ws.title = "Compte de Resultat"
-    hdr = PatternFill("solid", fgColor="1A5276"); f_w = Font(color="FFFFFF", bold=True)
-    ws.append([f"{nom} - {titre} ({dev})", "An 1", "An 2", "An 3"])
+    wb = Workbook(); ws = wb.active; ws.title = "Income Statement"
+    ws.append([f"{nom} - {titre} ({dev})", "Year 1", "Year 2", "Year 3"])
     ws.freeze_panes = "A2"
     ca1, ca2, ca3 = fin["ca"]; ach1, ach2, ach3 = fin["ach"]; cs1, cs2, cs3 = fin["cs"]
     imp1, imp2, imp3 = fin["imp"]; _, _, _, i1, _, _, i2, _, _, i3 = fin["emp"]
-    ws.append(["Chiffre d Affaires", round(ca1), round(ca2), round(ca3)])
-    ws.append(["Achats Directs", round(-ach1), round(-ach2), round(-ach3)])
-    ws.append(["Marge Brute", "=B2+B3", "=C2+C3", "=D2+D3"])
-    ws.append(["Charges Structure", round(-cs1), round(-cs2), round(-cs3)])
-    ws.append(["EBE (EBITDA)", "=B4+B5", "=C4+C5", "=D4+D5"])
-    ws.append(["Amortissements", round(-fin["amort"]), round(-fin["amort"]), round(-fin["amort"])])
-    ws.append(["Frais Financiers", round(-i1), round(-i2), round(-i3)])
-    ws.append(["Impot Societes", round(-imp1), round(-imp2), round(-imp3)])
-    ws.append(["Resultat Net", "=B6+B7+B8+B9", "=C6+C7+C8+C9", "=D6+D7+D8+D9"])
-    ws.append(["CAF (Cash-Flow)", "=B10-B7", "=C10-C7", "=D10-D7"])
+    ws.append(["Revenue", round(ca1), round(ca2), round(ca3)])
+    ws.append(["Direct Costs", round(-ach1), round(-ach2), round(-ach3)])
+    ws.append(["Gross Margin", "=B2+B3", "=C2+C3", "=D2+D3"])
+    ws.append(["Operating Expenses", round(-cs1), round(-cs2), round(-cs3)])
+    ws.append(["EBITDA", "=B4+B5", "=C4+C5", "=D4+D5"])
+    ws.append(["Depreciation", round(-fin["amort"]), round(-fin["amort"]), round(-fin["amort"])])
+    ws.append(["Interest Expense", round(-i1), round(-i2), round(-i3)])
+    ws.append(["Corporate Tax", round(-imp1), round(-imp2), round(-imp3)])
+    ws.append(["Net Income", "=B6+B7+B8+B9", "=C6+C7+C8+C9", "=D6+D7+D8+D9"])
+    ws.append(["Operating Cash Flow", "=B10-B7", "=C10-C7", "=D10-D7"])
     for col in ("A", "B", "C", "D"): ws.column_dimensions[col].width = 25
     wb.save("modele_financier.xlsx")
-def export_pitch_deck(lang, nom, titre, lieu, sec, desc, dev, inv, fin, c1):
-    ca1, ca2, ca3 = fin["ca"]; rn1, rn2, rn3 = fin["rn"] ; eb1, eb2, eb3 = fin["ebe"]
-    tam, sam, som = fmt(ca3 * 18), fmt(ca3 * 5), fmt(ca3)
-    dev_c = clean_latex(dev)
-    sec_c = clean_latex(sec) if sec.strip() else "Services & Innovation"
-    lieu_c = clean_latex(lieu) if lieu.strip() else "Dakar / International"
-    desc_c = clean_latex(desc) if desc.strip() else "Structured value proposition and scalable operations."
-    roi_str = format_duree(fin["roi"])
-    if lang == "Français":
-        deck = "\\documentclass{beamer}\\usetheme{Madrid}\\usecolortheme{whale}\\definecolor{p}{HTML}{" + c1 + "}\\setbeamercolor{structure}{fg=p}\\title[Investor Pitch Deck]{" + clean_latex(titre) + "}\\subtitle{" + clean_latex(nom) + "}\\author[Direction Générale]{" + clean_latex(nom) + "}\\date{\\today}\\begin{document}\\frame{\\titlepage}"
-        deck += "\\begin{frame}{1. Problème & Friction Structurelle du Marché}\\begin{block}{Diagnostic Sectoriel (" + sec_c + " -- " + lieu_c + ")}\\begin{itemize}\\item \\textbf{Inefficacité opérationnelle :} Offre fragmentée, coûts unitaires élevés et manque de standardisation.\\item \\textbf{Friction client :} Délais d'exécution imprévisibles et absence de garantie qualité pour les comptes B2B.\\item \\textbf{Opportunité :} Forte demande non satisfaite pour un opérateur structuré et fiable.\\end{itemize}\\end{block}\\end{frame}"
-        deck += "\\begin{frame}{2. Notre Solution & Proposition de Valeur}\\begin{block}{Positionnement Stratégique -- " + clean_latex(nom) + "}\\begin{itemize}\\item \\textbf{Solution :} " + clean_latex(titre) + ".\\item \\textbf{Avantage compétitif :} " + desc_c + "\\item \\textbf{Impact mesurable :} Réduction des coûts opérationnels, traçabilité et marge brute supérieure à 65\\%.\\end{itemize}\\end{block}\\end{frame}"
-        deck += "\\begin{frame}{3. Dimensionnement du Marché (TAM / SAM / SOM)}\\begin{itemize}\\item \\textbf{TAM (Marché Total Adressable) :} " + tam + " " + dev_c + "\\item \\textbf{SAM (Marché Régional Ciblé) :} " + sam + " " + dev_c + "\\item \\textbf{SOM (Part de Marché Visée à 3 Ans) :} " + som + " " + dev_c + "\\end{itemize}\\end{frame}"
-        deck += "\\begin{frame}{4. Modèle Économique & Seuil de Rentabilité}\\begin{itemize}\\item \\textbf{Moteur de revenus :} Contrats B2B récurrents et ventes directes à forte valeur ajoutée.\\item \\textbf{Point Mort (Break-Even) :} Atteint dès " + fmt(fin["sr"]) + " " + dev_c + " de chiffre d'affaires annuel.\\item \\textbf{Effet de levier :} Charges fixes maîtrisées permettant une hausse rapide de l'EBE.\\end{itemize}\\end{frame}"
-        deck += "\\begin{frame}{5. Trajectoire Financière Triennale (" + dev_c + ")}\\begin{table}\\centering\\begin{tabular}{lrrr}\\hline \\textbf{Indicateur} & \\textbf{Année 1} & \\textbf{Année 2} & \\textbf{Année 3} \\\\ \\hline Chiffre d'Affaires & " + fmt(ca1) + " & " + fmt(ca2) + " & " + fmt(ca3) + " \\\\ EBE (EBITDA) & " + fmt(fin["ebe"]) + " & " + fmt(fin["ebe"]) + " & " + fmt(fin["ebe"]) + " \\\\ Résultat Net & " + fmt(rn1) + " & " + fmt(rn2) + " & " + fmt(rn3) + " \\\\ \\hline\\end{tabular}\\end{table}\\end{frame}"
-        deck += "\\begin{frame}{6. Indicateurs Actuariels & Bancabilité}\\begin{block}{Synthèse des Ratios de Décision}\\begin{itemize}\\item \\textbf{VAN (Actualisée à 10\\%) :} " + fmt(fin["van"]) + " " + dev_c + " \\quad | \\quad \\textbf{TRI :} " + f"{fin['tri']:.1f}" + "\\%\\item \\textbf{Couverture Dette (DSCR) :} " + f"{fin['dscr']:.2f}" + "x \\quad | \\quad \\textbf{Retour sur Investissement :} " + roi_str + "\\item \\textbf{Survie Stochastique (Merton) :} " + f"{fin['proba']:.1f}" + "\\% \\quad | \\quad \\textbf{CVaR (95\\%) :} " + fmt(fin["cvar"]) + " " + dev_c + "\\end{itemize}\\end{block}\\end{frame}"
-        deck += "\\begin{frame}{7. Trajectoire & Simulation Stochastique (1 000 Scénarios)}\\centering\\includegraphics[width=0.84\\textwidth]{dashboard.png}\\end{frame}"
-        deck += "\\begin{frame}{8. Analyse de Sensibilité (Tornade) & Point Mort}\\centering\\includegraphics[width=0.88\\textwidth]{dashboard2.png}\\end{frame}"
-        deck += "\\begin{frame}{9. Feuille de Route Opérationnelle (12 Mois)}\\begin{itemize}\\item \\textbf{T1 :} Acquisition des équipements, aménagements et recrutement clé.\\item \\textbf{T2 :} Lancement commercial et signature des premiers contrats cadres B2B.\\item \\textbf{T3 - T4 :} Montée en charge, franchissement du point mort et optimisation des marges.\\end{itemize}\\end{frame}"
-        deck += "\\begin{frame}{10. Structure du Financement & Allocation des Capitaux}\\begin{block}{Enveloppe Globale : " + fmt(inv) + " " + dev_c + "}\\begin{itemize}\\item \\textbf{Apport Fonds Propres (30\\%) :} " + fmt(inv*0.30) + " " + dev_c + "\\item \\textbf{Concours Bancaire / Investisseurs (70\\%) :} " + fmt(inv*0.70) + " " + dev_c + "\\item \\textbf{Affectation :} 75\\% investissements productifs et 25\\% fonds de roulement.\\end{itemize}\\end{block}\\end{frame}\\end{document}"
-    else:
-        deck = "\\documentclass{beamer}\\usetheme{Madrid}\\usecolortheme{whale}\\definecolor{p}{HTML}{" + c1 + "}\\setbeamercolor{structure}{fg=p}\\title[Investor Pitch Deck]{" + clean_latex(titre) + "}\\subtitle{" + clean_latex(nom) + "}\\author[Executive Management]{" + clean_latex(nom) + "}\\date{\\today}\\begin{document}\\frame{\\titlepage}"
-        deck += "\\begin{frame}{1. Market Problem & Structural Friction}\\begin{block}{Industry Pain Points (" + sec_c + " -- " + lieu_c + ")}\\begin{itemize}\\item \\textbf{Operational inefficiency :} Fragmented supply, high unit costs, and lack of standardization.\\item \\textbf{Customer friction :} Unpredictable delivery timelines and inconsistent quality for B2B buyers.\\item \\textbf{Market gap :} Strong unmet demand for a reliable, tech-enabled operator.\\end{itemize}\\end{block}\\end{frame}"
-        deck += "\\begin{frame}{2. Our Solution & Value Proposition}\\begin{block}{Strategic Positioning -- " + clean_latex(nom) + "}\\begin{itemize}\\item \\textbf{Solution :} " + clean_latex(titre) + ".\\item \\textbf{Competitive edge :} " + desc_c + "\\item \\textbf{Measurable impact :} Lower operating costs, full traceability, and gross margin above 65\\%.\\end{itemize}\\end{block}\\end{frame}"
-        deck += "\\begin{frame}{3. Market Sizing (TAM / SAM / SOM)}\\begin{itemize}\\item \\textbf{TAM (Total Addressable Market) :} " + tam + " " + dev_c + "\\item \\textbf{SAM (Serviceable Available Market) :} " + sam + " " + dev_c + "\\item \\textbf{SOM (Year 3 Target Market Share) :} " + som + " " + dev_c + "\\end{itemize}\\end{frame}"
-        deck += "\\begin{frame}{4. Business Model & Break-Even Economics}\\begin{itemize}\\item \\textbf{Revenue streams :} Recurring B2B contracts and high-margin direct sales.\\item \\textbf{Break-Even Threshold :} Achieved at " + fmt(fin["sr"]) + " " + dev_c + " annual revenue.\\item \\textbf{Operating leverage :} Controlled fixed overhead driving rapid EBITDA expansion.\\end{itemize}\\end{frame}"
-        deck += "\\begin{frame}{5. 3-Year Financial Projections (" + dev_c + ")}\\begin{table}\\centering\\begin{tabular}{lrrr}\\hline \\textbf{Metric} & \\textbf{Year 1} & \\textbf{Year 2} & \\textbf{Year 3} \\\\ \\hline Gross Revenue & " + fmt(ca1) + " & " + fmt(ca2) + " & " + fmt(ca3) + " \\\\ EBITDA & " + fmt(fin["ebe"]) + " & " + fmt(fin["ebe"]) + " & " + fmt(fin["ebe"]) + " \\\\ Net Income & " + fmt(rn1) + " & " + fmt(rn2) + " & " + fmt(rn3) + " \\\\ \\hline\\end{tabular}\\end{table}\\end{frame}"
-        deck += "\\begin{frame}{6. Actuarial Metrics & Bankability}\\begin{block}{Key Investment Ratios}\\begin{itemize}\\item \\textbf{NPV (Discounted at 10\\%) :} " + fmt(fin["van"]) + " " + dev_c + " \\quad | \\quad \\textbf{IRR :} " + f"{fin['tri']:.1f}" + "\\%\\item \\textbf{Debt Coverage (DSCR) :} " + f"{fin['dscr']:.2f}" + "x \\quad | \\quad \\textbf{Payback Period :} " + f"{fin['roi']:.1f} yrs" + "\\item \\textbf{Merton Survival (1,000 runs) :} " + f"{fin['proba']:.1f}" + "\\% \\quad | \\quad \\textbf{95\\% CVaR :} " + fmt(fin["cvar"]) + " " + dev_c + "\\end{itemize}\\end{block}\\end{frame}"
-        deck += "\\begin{frame}{7. Financial Trajectory & Stochastic Simulation}\\centering\\includegraphics[width=0.84\\textwidth]{dashboard.png}\\end{frame}"
-        deck += "\\begin{frame}{8. Sensitivity Tornado Chart & Break-Even Point}\\centering\\includegraphics[width=0.88\\textwidth]{dashboard2.png}\\end{frame}"
-        deck += "\\begin{frame}{9. 12-Month Execution Roadmap}\\begin{itemize}\\item \\textbf{Q1 :} Capital equipment procurement, facility setup, and key hiring.\\item \\textbf{Q2 :} Commercial launch and onboarding of anchor B2B accounts.\\item \\textbf{Q3 - Q4 :} Operational scale-up, break-even milestone, and margin optimization.\\end{itemize}\\end{frame}"
-        deck += "\\begin{frame}{10. Funding Request & Capital Allocation}\\begin{block}{Total Capital Required : " + fmt(inv) + " " + dev_c + "}\\begin{itemize}\\item \\textbf{Sponsor Equity (30\\%) :} " + fmt(inv*0.30) + " " + dev_c + "\\item \\textbf{Senior Debt / Investor Capital (70\\%) :} " + fmt(inv*0.70) + " " + dev_c + "\\item \\textbf{Use of Proceeds :} 75\\% productive CapEx and 25\\% working capital.\\end{itemize}\\end{block}\\end{frame}\\end{document}"
-    with open("pitch_deck.tex", "w", encoding="utf-8") as f: f.write(deck)
-    subprocess.run(["pdflatex", "-interaction=nonstopmode", "pitch_deck.tex"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    def ask_ai(client, prompt):
+
+def ask_ai(client, prompt):
     if not CLE_API: return None
     for mod in ("gemini-2.5-flash", "gemini-2.0-flash"):
         try:
@@ -144,12 +111,38 @@ def export_pitch_deck(lang, nom, titre, lieu, sec, desc, dev, inv, fin, c1):
             if res and res.text and len(res.text.strip()) > 40: return res.text
         except Exception: continue
     return None
+def export_pitch_deck(lang, nom, titre, lieu, sec, desc, dev, inv, fin, c1):
+    ca1, ca2, ca3 = fin["ca"]; rn1, rn2, rn3 = fin["rn"]; eb1, eb2, eb3 = fin["ebe"]
+    tam, sam, som = fmt(ca3 * 18), fmt(ca3 * 5), fmt(ca3)
+    dev_c = clean_latex(dev); sec_c = clean_latex(sec) if sec.strip() else "Services"; lieu_c = clean_latex(lieu) if lieu.strip() else "International"; desc_c = clean_latex(desc) if desc.strip() else "Scalable operations."
+    if lang == "Français":
+        deck = "\\documentclass{beamer}\\usetheme{Madrid}\\usecolortheme{whale}\\definecolor{p}{HTML}{" + c1 + "}\\setbeamercolor{structure}{fg=p}\\title[Investor Pitch Deck]{" + clean_latex(titre) + "}\\subtitle{" + clean_latex(nom) + "}\\author[Direction Générale]{" + clean_latex(nom) + "}\\date{\\today}\\begin{document}\\frame{\\titlepage}"
+        deck += "\\begin{frame}{1. Problème & Friction Structurelle}\\begin{block}{Diagnostic (" + sec_c + " -- " + lieu_c + ")}\\begin{itemize}\\item \\textbf{Inefficacité :} Offre fragmentée et coûts unitaires élevés.\\item \\textbf{Friction client :} Délais imprévisibles et qualité irrégulière.\\item \\textbf{Opportunité :} Forte demande pour un opérateur structuré.\\end{itemize}\\end{block}\\end{frame}"
+        deck += "\\begin{frame}{2. Notre Solution}\\begin{block}{Positionnement -- " + clean_latex(nom) + "}\\begin{itemize}\\item \\textbf{Concept :} " + clean_latex(titre) + ".\\item \\textbf{Avantage :} " + desc_c + "\\item \\textbf{Impact :} Marge brute supérieure à 65\\% et traçabilité totale.\\end{itemize}\\end{block}\\end{frame}"
+        deck += "\\begin{frame}{3. Taille du Marché (TAM / SAM / SOM)}\\begin{itemize}\\item \\textbf{TAM :} " + tam + " " + dev_c + "\\item \\textbf{SAM :} " + sam + " " + dev_c + "\\item \\textbf{SOM (An 3) :} " + som + " " + dev_c + "\\end{itemize}\\end{frame}"
+        deck += "\\begin{frame}{4. Modèle Économique & Point Mort}\\begin{itemize}\\item \\textbf{Revenus :} Contrats B2B récurrents et ventes directes.\\item \\textbf{Point Mort :} Atteint dès " + fmt(fin["sr"]) + " " + dev_c + ".\\end{itemize}\\end{frame}"
+        deck += "\\begin{frame}{5. Projections sur 3 Ans (" + dev_c + ")}\\begin{table}\\centering\\begin{tabular}{lrrr}\\hline \\textbf{Indicateur} & \\textbf{An 1} & \\textbf{An 2} & \\textbf{An 3} \\\\ \\hline Chiffre d'Affaires & " + fmt(ca1) + " & " + fmt(ca2) + " & " + fmt(ca3) + " \\\\ EBE (EBITDA) & " + fmt(eb1) + " & " + fmt(eb2) + " & " + fmt(eb3) + " \\\\ Résultat Net & " + fmt(rn1) + " & " + fmt(rn2) + " & " + fmt(rn3) + " \\\\ \\hline\\end{tabular}\\end{table}\\end{frame}"
+        deck += "\\begin{frame}{6. Ratios Actuariels}\\begin{block}{Synthèse}\\begin{itemize}\\item \\textbf{VAN (10\\%) :} " + fmt(fin["van"]) + " " + dev_c + " | \\textbf{TRI :} " + f"{fin['tri']:.1f}" + "\\%\\item \\textbf{DSCR :} " + f"{fin['dscr']:.2f}" + "x | \\textbf{ROI :} " + format_duree(fin["roi"], lang) + "\\item \\textbf{Survie Merton :} " + f"{fin['proba']:.1f}" + "\\% | \\textbf{CVaR 95\\% :} " + fmt(fin["cvar"]) + " " + dev_c + "\\end{itemize}\\end{block}\\end{frame}"
+        deck += "\\begin{frame}{7. Trajectoire & Monte Carlo}\\centering\\includegraphics[width=0.84\\textwidth]{dashboard.png}\\end{frame}\\begin{frame}{8. Sensibilité & Point Mort}\\centering\\includegraphics[width=0.88\\textwidth]{dashboard2.png}\\end{frame}"
+        deck += "\\begin{frame}{9. Feuille de Route}\\begin{itemize}\\item \\textbf{T1 :} Équipements et infrastructure.\\item \\textbf{T2 :} Lancement commercial B2B.\\item \\textbf{T3-T4 :} Montée en cadence et point mort.\\end{itemize}\\end{frame}\\begin{frame}{10. Financement (" + fmt(inv) + " " + dev_c + ")}\\begin{itemize}\\item \\textbf{Fonds Propres (30\\%) :} " + fmt(inv*0.30) + "\\item \\textbf{Financement (70\\%) :} " + fmt(inv*0.70) + "\\end{itemize}\\end{frame}\\end{document}"
+    else:
+        deck = "\\documentclass{beamer}\\usetheme{Madrid}\\usecolortheme{whale}\\definecolor{p}{HTML}{" + c1 + "}\\setbeamercolor{structure}{fg=p}\\title[Investor Pitch Deck]{" + clean_latex(titre) + "}\\subtitle{" + clean_latex(nom) + "}\\author[Executive Management]{" + clean_latex(nom) + "}\\date{\\today}\\begin{document}\\frame{\\titlepage}"
+        deck += "\\begin{frame}{1. Market Problem & Structural Friction}\\begin{block}{Industry Pain Points (" + sec_c + " -- " + lieu_c + ")}\\begin{itemize}\\item \\textbf{Inefficiency :} Fragmented supply and high unit costs.\\item \\textbf{Customer friction :} Unpredictable timelines and inconsistent quality.\\item \\textbf{Market gap :} Strong unmet demand for a reliable operator.\\end{itemize}\\end{block}\\end{frame}"
+        deck += "\\begin{frame}{2. Our Solution & Value Proposition}\\begin{block}{Strategic Positioning -- " + clean_latex(nom) + "}\\begin{itemize}\\item \\textbf{Solution :} " + clean_latex(titre) + ".\\item \\textbf{Competitive edge :} " + desc_c + "\\item \\textbf{Impact :} Gross margin above 65\\% and full traceability.\\end{itemize}\\end{block}\\end{frame}"
+        deck += "\\begin{frame}{3. Market Sizing (TAM / SAM / SOM)}\\begin{itemize}\\item \\textbf{TAM :} " + tam + " " + dev_c + "\\item \\textbf{SAM :} " + sam + " " + dev_c + "\\item \\textbf{SOM (Year 3) :} " + som + " " + dev_c + "\\end{itemize}\\end{frame}"
+        deck += "\\begin{frame}{4. Business Model & Break-Even}\\begin{itemize}\\item \\textbf{Revenue streams :} Recurring B2B contracts and direct sales.\\item \\textbf{Break-Even :} Achieved at " + fmt(fin["sr"]) + " " + dev_c + ".\\end{itemize}\\end{frame}"
+        deck += "\\begin{frame}{5. 3-Year Financial Projections (" + dev_c + ")}\\begin{table}\\centering\\begin{tabular}{lrrr}\\hline \\textbf{Metric} & \\textbf{Year 1} & \\textbf{Year 2} & \\textbf{Year 3} \\\\ \\hline Gross Revenue & " + fmt(ca1) + " & " + fmt(ca2) + " & " + fmt(ca3) + " \\\\ EBITDA & " + fmt(eb1) + " & " + fmt(eb2) + " & " + fmt(eb3) + " \\\\ Net Income & " + fmt(rn1) + " & " + fmt(rn2) + " & " + fmt(rn3) + " \\\\ \\hline\\end{tabular}\\end{table}\\end{frame}"
+        deck += "\\begin{frame}{6. Actuarial Metrics}\\begin{block}{Key Ratios}\\begin{itemize}\\item \\textbf{NPV (10\\%) :} " + fmt(fin["van"]) + " " + dev_c + " | \\textbf{IRR :} " + f"{fin['tri']:.1f}" + "\\%\\item \\textbf{DSCR :} " + f"{fin['dscr']:.2f}" + "x | \\textbf{Payback :} " + format_duree(fin["roi"], lang) + "\\item \\textbf{Merton Survival :} " + f"{fin['proba']:.1f}" + "\\% | \\textbf{95\\% CVaR :} " + fmt(fin["cvar"]) + " " + dev_c + "\\end{itemize}\\end{block}\\end{frame}"
+        deck += "\\begin{frame}{7. Financial Trajectory & Simulation}\\centering\\includegraphics[width=0.84\\textwidth]{dashboard.png}\\end{frame}\\begin{frame}{8. Sensitivity & Break-Even}\\centering\\includegraphics[width=0.88\\textwidth]{dashboard2.png}\\end{frame}"
+        deck += "\\begin{frame}{9. 12-Month Roadmap}\\begin{itemize}\\item \\textbf{Q1 :} CapEx setup and key hiring.\\item \\textbf{Q2 :} Commercial launch and B2B onboarding.\\item \\textbf{Q3-Q4 :} Scale-up and break-even milestone.\\end{itemize}\\end{frame}\\begin{frame}{10. Funding Request (" + fmt(inv) + " " + dev_c + ")}\\begin{itemize}\\item \\textbf{Sponsor Equity (30\\%) :} " + fmt(inv*0.30) + "\\item \\textbf{Senior Debt / Capital (70\\%) :} " + fmt(inv*0.70) + "\\end{itemize}\\end{frame}\\end{document}"
+    with open("pitch_deck.tex", "w", encoding="utf-8") as f: f.write(deck)
+    subprocess.run(["pdflatex", "-interaction=nonstopmode", "pitch_deck.tex"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 def build_all(lang, titre, nom, lieu, sec, norme, desc, inv, dev, prof, c1, c2, style="1. Banque d'Affaires Classique", choc_ca=0.0, choc_cout=0.0):
-    fin = compute_model(inv, prof, choc_ca, choc_cout)
+    fin = compute_model(inv, prof, choc_ca, choc_cout, 0.09, lang)
     ca1, ca2, ca3 = fin["ca"]; mb1, mb2, mb3 = fin["mb"]; eb1, eb2, eb3 = fin["ebe"]; rn1, rn2, rn3 = fin["rn"]
     emp, ann, cp1, i1, r1, cp2, i2, r2, cp3, i3 = fin["emp"]
     fig, ((ax1, ax2), (ax3, ax4)) = plt.subplots(2, 2, figsize=(12, 8), dpi=220)
-        fig.patch.set_facecolor('white'); x = np.arange(3); w = 0.25; en = (lang != "Français")
+    fig.patch.set_facecolor('white'); x = np.arange(3); w = 0.25; en = (lang != "Français")
     ax1.bar(x - w, fin["ca"], w, label='Revenue' if en else 'CA', color=c1); ax1.bar(x, fin["ebe"], w, label='EBITDA' if en else 'EBE', color=c2); ax1.bar(x + w, fin["rn"], w, label='Net Income' if en else 'Resultat Net', color='#2E7D32')
     ax1.set_title('1. 3-Year Trajectory' if en else '1. Trajectoire Triennale', fontweight='bold', color=c2); ax1.set_xticks(x); ax1.set_xticklabels(('Year 1', 'Year 2', 'Year 3') if en else ('An 1', 'An 2', 'An 3')); ax1.legend(); ax1.grid(axis='y', alpha=0.4)
     mois = ('Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec') if en else ('Jan','Fev','Mar','Avr','Mai','Juin','Juil','Aou','Sep','Oct','Nov','Dec')
@@ -171,42 +164,33 @@ def build_all(lang, titre, nom, lieu, sec, norme, desc, inv, dev, prof, c1, c2, 
     bx2.plot(vol, vol, label='Revenue' if en else 'Chiffre d Affaires', color=c1, linewidth=2.2); bx2.plot(vol, cf_tot + (vol * 0.32), label='Total Costs' if en else 'Couts Totaux', color='#C0392B', linestyle='--', linewidth=2)
     bx2.axvline(fin["sr"], color='#2E7D32', linestyle=':', linewidth=2, label=f'Break-Even ({fmt(fin["sr"])})' if en else f'Seuil ({fmt(fin["sr"])})'); bx2.set_title('6. Break-Even Analysis' if en else '6. Point Mort (Break-Even)', fontweight='bold', color=c2); bx2.legend(fontsize=8); bx2.grid(True, alpha=0.4)
     plt.tight_layout(pad=1.8); plt.savefig("dashboard2.png", dpi=220); plt.close()
-    macro = get_macro(dev, lieu); duree_roi = format_duree(fin["roi"]); dev_c = clean_latex(dev)
-    sec_c = clean_latex(sec) if sec.strip() else "Services et Developpement"
-    lieu_c = clean_latex(lieu) if lieu.strip() else "Dakar, Senegal"
-    desc_c = clean_latex(desc) if desc.strip() else "Offre structuree et equipe experimentee."
+    macro = get_macro(dev, lieu, lang); duree_roi = format_duree(fin["roi"], lang); dev_c = clean_latex(dev)
+    sec_c = clean_latex(sec) if sec.strip() else "Services"; lieu_c = clean_latex(lieu) if lieu.strip() else "International"; desc_c = clean_latex(desc) if desc.strip() else "Structured offering."
     if lang == "Français":
-        t1 = f"Porté par {clean_latex(nom)}, le projet {clean_latex(titre)} répond à un enjeu stratégique majeur au sein du secteur {sec_c} dans la zone {lieu_c}. {desc_c}\n\nSur le plan de l'ingénierie financière, le programme mobilise un investissement global de {fmt(inv)} {dev_c}, réparti entre un apport en fonds propres de {fmt(inv*0.30)} {dev_c} et un concours bancaire de {fmt(emp)} {dev_c} amortissable sur trois ans. Dès le premier exercice, l'activité dégage un chiffre d'affaires de {fmt(ca1)} {dev_c} et un Excédent Brut d'Exploitation (EBE) de {fmt(eb1)} {dev_c}.\n\nLa trajectoire de croissance porte les revenus à {fmt(ca3)} {dev_c} en troisième année. Avec une Valeur Actuelle Nette (VAN) de {fmt(fin['van'])} {dev_c}, un TRI de {fin['tri']:.1f} pour cent et un ratio de couverture de la dette (DSCR) de {fin['dscr']:.2f}x, le dossier répond aux standards exigeants des comités de crédit."
-        t2 = f"L'analyse macroéconomique ({clean_latex(macro)}) confirme la pertinence d'une implantation dans le domaine {sec_c} à {lieu_c}.\n\nL'étude de marché met en évidence une clientèle B2B en quête de régularité contractuelle et une clientèle finale sensible à la qualité. Conformément au référentiel {clean_latex(norme)}, {clean_latex(nom)} intègre des outils modernes de contrôle et de gestion financière."
-        p1, p2, p3, p4 = f"Stabilité institutionnelle et dynamisme économique de {lieu_c} ({macro}).", "Urbanisation rapide et demande accrue de prestataires structurés et fiables.", "Intégration d'équipements modernes à haut rendement énergétique.", f"Conformité stricte au référentiel comptable {norme}."
-        t3, t4, t5, t6 = "Savoir-faire technique éprouvé, équipements modernes et forte capacité d'autofinancement.", "Besoin en fonds de roulement initial durant la phase de démarrage.", "Expansion soutenue de la demande locale et accès aux lignes de crédit PME.", "Volatilité conjoncturelle des coûts d'approvisionnement."
-        t7 = f"Le déploiement opérationnel mobilise {fmt(inv)} {dev_c} pour l'acquisition des actifs productifs (75 pour cent) et la dotation du fonds de roulement initial (25 pour cent). Le point mort est atteint dès {fmt(fin['sr'])} {dev_c} de chiffre d'affaires.\n\nL'emprunt bancaire de {fmt(emp)} {dev_c} au taux de 9 pour cent est remboursé par annuités constantes de {fmt(ann)} {dev_c}, couvertes à hauteur de {fin['dscr']:.2f} fois par la Capacité d'Autofinancement dès l'année 1."
-        mk1, mk2, mk3, mk4 = f"Offre complète et standardisée adaptée aux exigences du secteur {sec_c}.", "Tarification compétitive garantissant une marge brute supérieure à 65 pour cent.", "Réseau hybride associant contrats directs B2B et distribution ciblée.", "T1 : Équipement | T2 : Lancement | T3 : Montée en charge | T4 : Consolidation."
-        t8 = f"Le graphique 1 illustre la progression du chiffre d'affaires de {fmt(ca1)} à {fmt(ca3)} {dev_c}. Le graphique 2 confirme la solvabilité mensuelle sur douze mois. Le graphique 3 détaille la cascade de rentabilité, tandis que le graphique 4 (processus stochastique à sauts de Merton sur 1 000 scénarios) établit une probabilité de survie de {fin['proba']:.1f} pour cent et une CVaR (95 pour cent) de {fmt(fin['cvar'])} {dev_c}."
-        t8b = f"Le diagramme en Tornade (graphique 5) mesure la sensibilité du résultat net à une variation de plus ou moins 15 pour cent des paramètres clés. Le graphique 6 situe le seuil de rentabilité à {fmt(fin['sr'])} {dev_c}."
-        t9 = f"La cartographie des risques intègre la diversification des fournisseurs et le suivi strict des encours clients. Avec un ratio DSCR de {fin['dscr']:.2f}x, un retour sur investissement en {duree_roi} et une survie stochastique de {fin['proba']:.1f} pour cent, ce dossier présente une bancabilité de premier ordre."
+        t1 = f"Porté par {clean_latex(nom)}, le projet {clean_latex(titre)} répond à un enjeu stratégique majeur au sein du secteur {sec_c} dans la zone {lieu_c}. {desc_c}\n\nSur le plan de l'ingénierie financière, le programme mobilise un investissement global de {fmt(inv)} {dev_c}, réparti entre un apport en fonds propres de {fmt(inv*0.30)} {dev_c} et un concours bancaire de {fmt(emp)} {dev_c} amortissable sur trois ans. Dès le premier exercice, l'activité dégage un chiffre d'affaires de {fmt(ca1)} {dev_c} et un EBE de {fmt(eb1)} {dev_c}."
+        t2 = f"L'analyse macroéconomique ({clean_latex(macro)}) confirme la pertinence d'une implantation dans le domaine {sec_c} à {lieu_c}. Conformément au référentiel {clean_latex(norme)}, {clean_latex(nom)} intègre des outils modernes de contrôle et de gestion financière."
+        p1, p2, p3, p4 = f"Stabilité institutionnelle de {lieu_c}.", "Urbanisation rapide et demande B2B soutenue.", "Intégration d'équipements modernes à haut rendement.", f"Conformité stricte au référentiel {norme}."
+        t3, t4, t5, t6 = "Savoir-faire technique et forte capacité d'autofinancement.", "Besoin en fonds de roulement initial au démarrage.", "Expansion soutenue de la demande locale.", "Volatilité conjoncturelle des coûts d'approvisionnement."
+        t7 = f"Le déploiement mobilise {fmt(inv)} {dev_c} pour les actifs productifs (75 pour cent) et le fonds de roulement (25 pour cent). Le point mort est atteint dès {fmt(fin['sr'])} {dev_c}."
+        mk1, mk2, mk3, mk4 = f"Offre standardisée adaptée au secteur {sec_c}.", "Marge brute supérieure à 65 pour cent.", "Réseau hybride B2B et distribution ciblée.", "T1 : Équipement | T2 : Lancement | T3 : Montée en charge | T4 : Consolidation."
+        t8 = f"Le graphique 1 illustre la progression du chiffre d'affaires de {fmt(ca1)} à {fmt(ca3)} {dev_c}. Le graphique 4 (processus stochastique à sauts de Merton sur 1 000 scénarios) établit une probabilité de survie de {fin['proba']:.1f} pour cent et une CVaR (95 pour cent) de {fmt(fin['cvar'])} {dev_c}."
+        t8b = f"Le diagramme en Tornade (graphique 5) mesure la sensibilité du résultat net, et le graphique 6 situe le seuil de rentabilité à {fmt(fin['sr'])} {dev_c}."
+        t9 = f"Avec un ratio DSCR de {fin['dscr']:.2f}x, un retour sur investissement en {duree_roi} et une survie stochastique de {fin['proba']:.1f} pour cent, ce dossier présente une bancabilité de premier ordre."
     else:
-        t1 = f"Sponsored by {clean_latex(nom)}, the {clean_latex(titre)} project addresses a high-growth market opportunity in the {sec_c} sector in {lieu_c}. {desc_c}\n\nRequiring a total capital expenditure of {fmt(inv)} {dev_c} ({fmt(inv*0.30)} {dev_c} equity and {fmt(emp)} {dev_c} senior debt), the venture generates Year 1 revenue of {fmt(ca1)} {dev_c} and EBITDA of {fmt(eb1)} {dev_c}. By Year 3, revenue reaches {fmt(ca3)} {dev_c} with an NPV of {fmt(fin['van'])} {dev_c}, an IRR of {fin['tri']:.1f} percent, and a DSCR of {fin['dscr']:.2f}x."
-        t2 = f"Macroeconomic fundamentals in {lieu_c} confirm strong structural demand for reliable operators in the {sec_c} industry. Aligned with {clean_latex(norme)} accounting standards, {clean_latex(nom)} combines strict quality control with recurring B2B contracts."
-        p1, p2, p3, p4 = f"Institutional stability and economic growth across {lieu_c}.", "Rapid urbanization and rising demand for structured service providers.", "Deployment of modern, high-efficiency equipment.", f"Full compliance with {norme} financial reporting standards."
-        t3, t4, t5, t6 = "Proven technical expertise, modern equipment, and strong cash generation.", "Initial working capital requirements during early commercial ramp-up.", "Sustained regional market expansion and SME credit facilities.", "Input price volatility and extended corporate payment cycles."
-        t7 = f"Operational rollout allocates {fmt(inv*0.75)} {dev_c} to productive assets and {fmt(inv*0.25)} {dev_c} to working capital. Break-even revenue of {fmt(fin['sr'])} {dev_c} is reached early, ensuring smooth coverage ({fin['dscr']:.2f}x DSCR) of the {fmt(ann)} {dev_c} annual debt service."
-        mk1, mk2, mk3, mk4 = f"Standardized, high-value offering tailored to {sec_c} standards.", "Competitive pricing delivering over 65 percent gross margin.", "Hybrid B2B direct contracting and targeted distribution network.", "Q1: Setup | Q2: Launch | Q3: Scale-up | Q4: Consolidation."
-        t8 = f"Chart 1 tracks revenue scaling from {fmt(ca1)} to {fmt(ca3)} {dev_c}. Chart 2 confirms positive cumulative cash flow across all 12 months. Chart 3 illustrates profit conversion, and Chart 4 (1,000-run Merton jump-diffusion simulation) demonstrates a {fin['proba']:.1f} percent survival probability and a 95 percent CVaR of {fmt(fin['cvar'])} {dev_c}."
-        t8b = f"Chart 5 (Tornado Sensitivity Analysis) evaluates net income resilience under a 15 percent shock, while Chart 6 pinpoints the break-even threshold at {fmt(fin['sr'])} {dev_c}."
-        t9 = f"Operational and credit risks are mitigated through multi-supplier sourcing and milestone-based client invoicing. With a payback period of {duree_roi} and a {fin['dscr']:.2f}x DSCR, this project meets institutional lending standards."
-            if CLE_API:
+        t1 = f"Sponsored by {clean_latex(nom)}, the {clean_latex(titre)} project addresses a high-growth market opportunity in the {sec_c} sector in {lieu_c}. {desc_c}\n\nRequiring a total capital expenditure of {fmt(inv)} {dev_c} ({fmt(inv*0.30)} {dev_c} equity and {fmt(emp)} {dev_c} senior debt), the venture generates Year 1 revenue of {fmt(ca1)} {dev_c} and EBITDA of {fmt(eb1)} {dev_c}."
+        t2 = f"Macroeconomic fundamentals in {lieu_c} confirm strong structural demand in the {sec_c} industry. Aligned with {clean_latex(norme)} accounting standards, {clean_latex(nom)} combines strict quality control with recurring B2B contracts."
+        p1, p2, p3, p4 = f"Institutional stability and economic growth across {lieu_c}.", "Rapid urbanization and rising B2B demand.", "Deployment of modern, high-efficiency equipment.", f"Full compliance with {norme} reporting standards."
+        t3, t4, t5, t6 = "Proven technical expertise and strong cash generation.", "Initial working capital requirements during ramp-up.", "Sustained regional market expansion.", "Input price volatility and corporate payment cycles."
+        t7 = f"Operational rollout allocates {fmt(inv*0.75)} {dev_c} to productive assets and {fmt(inv*0.25)} {dev_c} to working capital. Break-even revenue of {fmt(fin['sr'])} {dev_c} is reached early."
+        mk1, mk2, mk3, mk4 = f"Standardized offering tailored to {sec_c} standards.", "Competitive pricing delivering over 65 percent gross margin.", "Hybrid B2B direct contracting and distribution network.", "Q1: Setup | Q2: Launch | Q3: Scale-up | Q4: Consolidation."
+        t8 = f"Chart 1 tracks revenue scaling from {fmt(ca1)} to {fmt(ca3)} {dev_c}. Chart 4 (1,000-run Merton jump-diffusion simulation) demonstrates a {fin['proba']:.1f} percent survival probability and a 95 percent CVaR of {fmt(fin['cvar'])} {dev_c}."
+        t8b = f"Chart 5 (Tornado Sensitivity Analysis) evaluates net income resilience, while Chart 6 pinpoints the break-even threshold at {fmt(fin['sr'])} {dev_c}."
+        t9 = f"With a payback period of {duree_roi} and a {fin['dscr']:.2f}x DSCR, this project meets institutional lending standards."
+    if CLE_API:
         client = genai.Client(api_key=CLE_API)
-        ctx = f"Projet: {titre} | Entreprise: {nom} | Lieu: {lieu} | Secteur: {sec} | Atouts: {desc} | Norme: {norme} | Macro: {macro} | Inv={fmt(inv)} {dev}, DSCR={fin['dscr']:.2f}x, CA1={fmt(ca1)}, CA3={fmt(ca3)}, EBE1={fmt(eb1)}, RN1={fmt(rn1)}, RN3={fmt(rn3)}, VAN={fmt(fin['van'])}, TRI={fin['tri']:.1f}%, SR={fmt(fin['sr'])}, ROI={duree_roi}, SurvieMerton={fin['proba']:.1f}%, CVaR={fmt(fin['cvar'])}."
-        rl = f"Tu es Associe Senior dans un cabinet d'audit financier international. Redige imperativement et integralement en {lang} avec un style humain, institutionnel, pedagogique et extremement argumente. Interdiction absolue d'utiliser des puces, du markdown, des asterisques, des dieses, des dollars ou le symbole %. Uniquement des paragraphes complets et fluides."
-        for idx, pr in (
-            (1, f"{rl}\n{ctx}\nRedige la SECTION 1 (Synthese Executive et These d'Investissement) en 3 grands paragraphes detailles (450 mots)."),
-            (2, f"{rl}\n{ctx}\nRedige la SECTION 2 (Etude de Marche Approfondie et Positionnement) en 3 grands paragraphes (450 mots)."),
-            (7, f"{rl}\n{ctx}\nRedige la SECTION 3 (Strategie Commerciale et Plan Operationnel) en 3 grands paragraphes (420 mots)."),
-            (8, f"{rl}\n{ctx}\nRedige l'INTERPRETATION PEDAGOGIQUE DES 4 PREMIERS GRAPHIQUES (Trajectoire 3 ans, Tresorerie 12 mois, Cascade et Simulation Merton a {fin['proba']:.1f} pour cent) en 4 paragraphes distincts (480 mots)."),
-            (82, f"{rl}\n{ctx}\nRedige l'INTERPRETATION PEDAGOGIQUE DES GRAPHIQUES 5 ET 6 (Diagramme en Tornade et Point Mort a {fmt(fin['sr'])} {dev}) en 3 paragraphes clairs (380 mots)."),
-            (9, f"{rl}\n{ctx}\nRedige la SECTION 5 (Cartographie des Risques et Conclusion Bancaire) en 3 grands paragraphes persuasifs (420 mots).")
-        ):
+        ctx = f"Project: {titre} | Company: {nom} | Location: {lieu} | Sector: {sec} | Strengths: {desc} | Standard: {norme} | CapEx={fmt(inv)} {dev}, DSCR={fin['dscr']:.2f}x, RevY1={fmt(ca1)}, RevY3={fmt(ca3)}, EBITDA1={fmt(eb1)}, NetY1={fmt(rn1)}, NetY3={fmt(rn3)}, NPV={fmt(fin['van'])}, IRR={fin['tri']:.1f}%, BreakEven={fmt(fin['sr'])}, Payback={duree_roi}, Survival={fin['proba']:.1f}%, CVaR={fmt(fin['cvar'])}."
+        rl = f"You are a Senior Partner at an international financial advisory firm. Write strictly and exclusively in {lang} with an institutional, authoritative, and persuasive tone. Never use bullet points, markdown, asterisks, hashtags, dollar signs, or the % symbol. Output only clean, full paragraphs."
+        for idx, pr in ((1, f"{rl}\n{ctx}\nWrite SECTION 1 (Executive Summary & Investment Thesis) in 3 detailed paragraphs (450 words)."), (2, f"{rl}\n{ctx}\nWrite SECTION 2 (Market Research & Competitive Positioning) in 3 detailed paragraphs (450 words)."), (7, f"{rl}\n{ctx}\nWrite SECTION 3 (Commercial Strategy & Operational Plan) in 3 detailed paragraphs (420 words)."), (8, f"{rl}\n{ctx}\nWrite the INTERPRETATION OF CHARTS 1 TO 4 (3-Year Trajectory, 12-Month Cash Flow, Waterfall, and Merton Simulation at {fin['proba']:.1f} percent) in 4 paragraphs (480 words)."), (82, f"{rl}\n{ctx}\nWrite the INTERPRETATION OF CHARTS 5 AND 6 (Tornado Chart and Break-Even at {fmt(fin['sr'])} {dev}) in 3 paragraphs (380 words)."), (9, f"{rl}\n{ctx}\nWrite SECTION 5 (Risk Matrix & Credit Committee Conclusion) in 3 persuasive paragraphs (420 words).")):
             res = ask_ai(client, pr)
             if res:
                 if idx == 1: t1 = clean_latex(res)
@@ -217,7 +201,8 @@ def build_all(lang, titre, nom, lieu, sec, norme, desc, inv, dev, prof, c1, c2, 
                 elif idx == 9: t9 = clean_latex(res)
     with open("template.tex", "r", encoding="utf-8") as f: tex = f.read()
     c1_clean = c1.replace("#", "").upper(); c2_clean = c2.replace("#", "").upper()
-    tex = tex.replace("[[COVER_BLOCK]]", build_cover(style)).replace("[[BOX_ARC]]", "6pt" if ("2." in style or "4." in style) else "0pt")
+    opt_title = "Optimisation Stochastique Sous Contraintes (Solveur Quantitatif)" if lang == "Français" else "Stochastic Constrained Optimization (Quantitative Solver)"
+    tex = tex.replace("[[COVER_BLOCK]]", build_cover(style, lang)).replace("[[BOX_ARC]]", "6pt" if ("2." in style or "4." in style) else "0pt").replace("[[OPT_TITLE]]", opt_title)
     ach1, ach2, ach3 = fin["ach"]; cs1, cs2, cs3 = fin["cs"]; imp1, imp2, imp3 = fin["imp"]; cf1, cf2, cf3 = fin["caf"]
     lbl = LABELS.get(lang, LABELS["Français"])
     for lk, lv in lbl.items(): tex = tex.replace(f"[[{lk.upper()}]]", lv)
