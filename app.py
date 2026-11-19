@@ -53,12 +53,22 @@ if "nom" not in st.session_state:
     st.session_state.update({"nom": "Groupe Atlantique Invest", "lieu": "Dakar, Sénégal", "titre": "Unité Industrielle & Logistique Intégrée", "sec": "Agro-industrie, Tech, Commerce, Transport, BTP", "desc": "Équipements modernes et contrats B2B sécurisés.", "inv": 15000000, "prof": "Réaliste", "lang": "Français", "dev": "F CFA (XOF - UEMOA)", "norme": "SYSCOHADA Révisé", "style": "2. Executive Moderne (Bandeau Latéral & Cartes)", "hex1": "#1D4ED8", "hex2": "#0F172A"})
 
 if "1." in menu:
-    st.html("""<div class="hero-light"><span class="pill-blue">NOUVELLE GÉNÉRATION • FINTECH QUANTITATIVE STUDIO</span><h1 style="margin:14px 0 10px 0;font-size:32px;">Transformez votre projet en un dossier bancaire & investisseur de niveau institutionnel.</h1><p style="color:#475569;font-size:16px;max-width:820px;">Simulez vos risques en temps réel grâce à nos courbes dynamiques et téléchargez en 30 secondes votre <b>Dossier Bancaire LaTeX</b>, votre <b>Pitch Deck 10 Slides</b> (Problème, Solution, Friction, TAM/SAM/SOM) et votre <b>Classeur Excel (.xlsx)</b>.</p></div>""")
+    st.html("""<div class="hero-light"><span class="pill-blue">FINTECH QUANTITATIVE STUDIO</span><h1 style="margin:14px 0 10px 0;font-size:32px;">Transformez votre projet en un dossier bancaire & investisseur de niveau institutionnel.</h1><p style="color:#475569;font-size:16px;max-width:820px;">Testez instantanément la rentabilité de votre projet ci-dessous, puis téléchargez en 30 secondes votre <b>Dossier Bancaire LaTeX</b>, votre <b>Pitch Deck 10 Slides</b> et votre <b>Classeur Excel (.xlsx)</b>.</p></div>""")
+    st.markdown("### ⚡ Aperçu Instantané : Simulez votre Projet en 1 Clic")
+    demo_inv = st.slider("Montant de l'investissement envisagé :", min_value=2000000, max_value=250000000, value=25000000, step=1000000, format="%d")
+    demo_fin = compute_model(demo_inv, "Réaliste")
+    ca_d, _, _ = demo_fin["ca"]
+    k1, k2, k3, k4 = st.columns(4)
+    k1.metric("Chiffre d'Affaires An 1", fmt(ca_d))
+    k2.metric("VAN Actualisée (10%)", fmt(demo_fin["van"]))
+    k3.metric("Couverture Dette (DSCR)", f"{demo_fin['dscr']:.2f}x")
+    k4.metric("Survie Stochastique", f"{demo_fin['proba']:.1f} %")
+    st.divider()
     c1, c2, c3 = st.columns(3)
-    c1.html('<div class="card-white"><h3>📄 Dossier Bancaire PDF</h3><p style="color:#475569;">7 à 10 pages structurées aux normes SYSCOHADA, IFRS ou US GAAP avec 6 graphiques d\'audit.</p></div>')
+    c1.html('<div class="card-white"><h3>📄 Dossier Bancaire PDF</h3><p style="color:#475569;">7 à 11 pages structurées aux normes SYSCOHADA, IFRS ou US GAAP avec 4 cartes KPI et 6 graphiques d\'audit.</p></div>')
     c2.html('<div class="card-white"><h3>📽️ Pitch Deck 10 Slides</h3><p style="color:#475569;">Présentation investisseur complète : Problème, Friction, Solution, Marché TAM/SAM/SOM et Roadmap.</p></div>')
     c3.html('<div class="card-white"><h3>📊 Modèle Excel (.xlsx)</h3><p style="color:#475569;">Tableaux financiers dynamiques sur 3 ans avec formules automatiques prêtes pour les analystes.</p></div>')
-    st.success("👈 Utilisez le menu à gauche (**Étapes 2, 3 et 4**) pour paramétrer votre projet et tester les courbes interactives en direct !")
+    st.info("👈 Passez maintenant à l'étape **⚙️ 2. Paramètres du Projet** dans le menu à gauche pour personnaliser le nom de votre société, vos couleurs et générer vos 3 livrables !")
 
 elif "2." in menu:
     st.subheader("⚙️ Configuration & Charte Graphique ")
