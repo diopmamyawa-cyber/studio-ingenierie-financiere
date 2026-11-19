@@ -89,7 +89,7 @@ def compute_model(inv, profil, choc_ca=0.0, choc_cout=0.0, taux_emp=0.09):
         "van": van, "tri": tri, "sr": sr, "roi": roi, "dscr": dscr
     }
 
-def build_cover(style, c1_hex, c2_hex):
+def build_cover(style):
     if "2." in style:
         return r"""\begin{titlepage}\noindent\begin{minipage}[t]{0.04\textwidth}{\color{p}\rule{8pt}{23cm}}\end{minipage}\hfill\begin{minipage}[t]{0.92\textwidth}\vspace*{1.5cm}{\large \textbf{\textcolor{p}{EXECUTIVE STUDIO -- MATRIXPLAN EXPRESS}}}\\[0.5cm]{\Huge \textbf{\color{s} [[MAIN_TITLE]]}}\\[0.6cm]{\color{p}\rule{6cm}{3pt}}\\[1.2cm]{\LARGE \textbf{\color{s} [[TITRE]]}}\\[1.2cm]{\large \textbf{[[LBL_STRUCT]]} [[NOM]]}\\{\large \textbf{[[LBL_LOC]]} [[LIEU]] \quad | \quad \textbf{[[LBL_SEC]]} [[SEC]]}\\[1.8cm]\begin{tcolorbox}[colback=bg,colframe=p,arc=6pt,title=\textbf{[[LBL_REF]] [[NORME]]}][[SUB_REF]]\end{tcolorbox}\vfill{\large \today}\end{minipage}\end{titlepage}"""
     if "3." in style:
