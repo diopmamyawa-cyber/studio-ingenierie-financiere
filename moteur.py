@@ -136,7 +136,8 @@ def ask_ai_full(prompt):
     for mod in ("gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash"):
         try:
             res = client.models.generate_content(model=mod, contents=prompt, config=types.GenerateContentConfig(http_options=types.HttpOptions(timeout=25000)))
-            if res and res.text and "[[SEC1]]" in res.text: return res.text
+            if res and res.text and len(res.text.strip()) > 300: return res.text
+
         except Exception: continue
     return None
 
@@ -190,35 +191,29 @@ def build_all(lang, titre, nom, lieu, sec, norme, desc, inv, dev, prof, c1, c2, 
         t8b = f"The second analytical dashboard deepens risk assessment through two standard institutional banking audit tools.\n\nIn Chart 5 (Tornado Sensitivity Chart), net income elasticity is stress-tested against a plus or minus 15 percent shock across pricing/volume, direct costs, and payroll.\n\nIn Chart 6 (Break-Even Analysis), the intersection between total revenue and total cost curves occurs at {fmt(fin['sr'])} {dev_c}, confirming a substantial margin of safety."
         t9 = f"A comprehensive operational, commercial, and financial risk matrix is embedded into {clean_latex(nom)}'s management framework. Supply-chain risk is mitigated through multi-vendor sourcing and strategic buffer inventory.\n\nReceivables risk is strictly controlled via upfront customer deposits, milestone billing, and weekly aging reviews.\n\nIn conclusion, the alignment between capital expenditure, strong debt coverage ({fin['dscr']:.2f}x DSCR), rapid payback in {duree_roi}, and stochastic stress-test resilience positions this project as a bankable investment opportunity."
         lbl = dict(LABELS.get(lang, LABELS["Français"]))
-    lbl_block = "\n".join(f"{k}={v}" for k, v in lbl.items() if k != "babel")
-    prompt_ai = f"""You are a Senior Partner at an international financial advisory firm. Translate and write strictly and exclusively in {lang}. Never use bullet points, markdown, asterisks, hashtags, dollar signs, or the % symbol.
+    prompt_ai = f"""You are a Senior Partner at an international financial advisory firm. Write strictly and exclusively in {lang}. Never use bullet points, markdown, asterisks, hashtags, dollar signs, or the % symbol.
 Project: {titre} | Company: {nom} | Location: {lieu} | Sector: {sec} | Strengths: {desc} | Standard: {norme} | CapEx={fmt(inv)} {dev}, DSCR={fin['dscr']:.2f}x, RevY1={fmt(ca1)}, RevY3={fmt(ca3)}, EBITDA1={fmt(eb1)}, NetY1={fmt(rn1)}, NetY3={fmt(rn3)}, NPV={fmt(fin['van'])}, IRR={fin['tri']:.1f}%, BreakEven={fmt(fin['sr'])}, Payback={duree_roi}, Survival={fin['proba']:.1f}%, CVaR={fmt(fin['cvar'])}.
-First translate these labels into {lang} keeping exact keys:
-[[LBL]]
-{lbl_block}
-Then write 6 rich, detailed sections in {lang} using exact tags:
-[[SEC1]] 3 detailed paragraphs (450 words) on Executive Summary and Investment Thesis.
-[[SEC2]] 3 detailed paragraphs (450 words) on Market Research, Macro Dynamics and Competitive Positioning.
-[[SEC3]] 3 detailed paragraphs (420 words) on Commercial Strategy, Pricing and Operational Execution Plan.
-[[SEC4A]] 4 detailed paragraphs (480 words) interpreting Chart 1 (3-Year Trajectory), Chart 2 (12-Month Cash Flow), Chart 3 (Waterfall) and Chart 4 (Merton Jump-Diffusion at {fin['proba']:.1f} percent survival).
-[[SEC4B]] 3 detailed paragraphs (380 words) interpreting Chart 5 (Tornado Sensitivity) and Chart 6 (Break-Even at {fmt(fin['sr'])} {dev}).
-[[SEC5]] 3 detailed paragraphs (420 words) on Risk Mitigation Matrix and Credit Committee Conclusion."""
+Write 6 rich, detailed sections in {lang} separated by these exact markers:
+===SEC1===
+3 detailed paragraphs (450 words) on Executive Summary and Investment Thesis.
+===SEC2===
+3 detailed paragraphs (450 words) on Market Research, Macro Dynamics and Competitive Positioning.
+===SEC3===
+3 detailed paragraphs (420 words) on Commercial Strategy, Pricing and Operational Execution Plan.
+===SEC4A===
+4 detailed paragraphs (480 words) interpreting Chart 1 (3-Year Trajectory), Chart 2 (12-Month Cash Flow), Chart 3 (Waterfall) and Chart 4 (Merton Jump-Diffusion at {fin['proba']:.1f} percent survival).
+===SEC4B===
+3 detailed paragraphs (380 words) interpreting Chart 5 (Tornado Sensitivity) and Chart 6 (Break-Even at {fmt(fin['sr'])} {dev}).
+===SEC5===
+3 detailed paragraphs (420 words) on Risk Mitigation Matrix and Credit Committee Conclusion."""
     ai_out = ask_ai_full(prompt_ai)
-    if ai_out and "[[SEC5]]" in ai_out:
-        if "[[LBL]]" in ai_out:
-            _, _, after_lbl = ai_out.partition("[[LBL]]")
-            lbl_txt, _, _ = after_lbl.partition("[[SEC1]]")
-            for line in lbl_txt.strip().splitlines():
-                if "=" in line:
-                    lk, _, lv = line.partition("=")
-                    lk = lk.strip()
-                    if lk in lbl and lv.strip(): lbl[lk] = clean_latex(lv.strip())
-        _, _, r1_s = ai_out.partition("[[SEC1]]"); s1, _, _ = r1_s.partition("[[SEC2]]")
-        _, _, r2_s = ai_out.partition("[[SEC2]]"); s2, _, _ = r2_s.partition("[[SEC3]]")
-        _, _, r3_s = ai_out.partition("[[SEC3]]"); s3, _, _ = r3_s.partition("[[SEC4A]]")
-        _, _, r4_s = ai_out.partition("[[SEC4A]]"); s4a, _, _ = r4_s.partition("[[SEC4B]]")
-        _, _, r5_s = ai_out.partition("[[SEC4B]]"); s4b, _, _ = r5_s.partition("[[SEC5]]")
-        _, _, s5 = ai_out.partition("[[SEC5]]")
+    if ai_out and "===SEC5===" in ai_out:
+        _, _, r1_s = ai_out.partition("===SEC1==="); s1, _, _ = r1_s.partition("===SEC2===")
+        _, _, r2_s = ai_out.partition("===SEC2==="); s2, _, _ = r2_s.partition("===SEC3===")
+        _, _, r3_s = ai_out.partition("===SEC3==="); s3, _, _ = r3_s.partition("===SEC4A===")
+        _, _, r4_s = ai_out.partition("===SEC4A==="); s4a, _, _ = r4_s.partition("===SEC4B===")
+        _, _, r5_s = ai_out.partition("===SEC4B==="); s4b, _, _ = r5_s.partition("===SEC5===")
+        _, _, s5 = ai_out.partition("===SEC5===")
         if len(s1.strip()) > 80: t1 = clean_latex(s1.strip())
         if len(s2.strip()) > 80: t2 = clean_latex(s2.strip())
         if len(s3.strip()) > 80: t7 = clean_latex(s3.strip())
