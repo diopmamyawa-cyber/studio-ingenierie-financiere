@@ -25,14 +25,13 @@
 
 \tableofcontents
 \vspace{0.5cm}
-
 \section{\color{s} [[SEC1]]}
-\begin{tcolorbox}[colback=bg,colframe=s,arc=[[BOX_ARC]]]
-\begin{itemize}
-    \item \textbf{[[K_INV]]} [[INV]] [[DEV]] \quad | \quad \textbf{[[K_VAN]]} [[VAN]] [[DEV]]
-    \item \textbf{TRI / IRR :} [[TRI]] \% \quad | \quad \textbf{[[K_DSCR]]} [[DSCR]]x \quad | \quad \textbf{[[K_MC]]} [[PROBA]] \% \quad | \quad \textbf{CVaR (95\%) :} [[CVAR]] [[DEV]]
-\end{itemize}
-\end{tcolorbox}
+\noindent
+\begin{minipage}[t]{0.235\textwidth}\begin{tcolorbox}[colback=bg,colframe=p,arc=4pt,left=6pt,right=6pt,top=8pt,bottom=8pt]\centering{\scriptsize\textcolor{gray}{\textbf{[[K_INV]]}}}\\[4pt]{\large\textbf{\textcolor{s}{[[INV]]}}}\\[2pt]{\tiny [[DEV]]}\end{tcolorbox}\end{minipage}\hfill
+\begin{minipage}[t]{0.235\textwidth}\begin{tcolorbox}[colback=bg,colframe=p,arc=4pt,left=6pt,right=6pt,top=8pt,bottom=8pt]\centering{\scriptsize\textcolor{gray}{\textbf{[[K_VAN]]}}}\\[4pt]{\large\textbf{\textcolor{p}{[[VAN]]}}}\\[2pt]{\tiny TRI / IRR : [[TRI]] \%}\end{tcolorbox}\end{minipage}\hfill
+\begin{minipage}[t]{0.235\textwidth}\begin{tcolorbox}[colback=bg,colframe=p,arc=4pt,left=6pt,right=6pt,top=8pt,bottom=8pt]\centering{\scriptsize\textcolor{gray}{\textbf{[[K_DSCR]]}}}\\[4pt]{\large\textbf{\textcolor{s}{[[DSCR]]x}}}\\[2pt]{\tiny Ratio DSCR}\end{tcolorbox}\end{minipage}\hfill
+\begin{minipage}[t]{0.235\textwidth}\begin{tcolorbox}[colback=bg,colframe=p,arc=4pt,left=6pt,right=6pt,top=8pt,bottom=8pt]\centering{\scriptsize\textcolor{gray}{\textbf{[[K_MC]]}}}\\[4pt]{\large\textbf{\textcolor{p}{[[PROBA]] \%}}}\\[2pt]{\tiny CVaR : [[CVAR]]}\end{tcolorbox}\end{minipage}
+\vspace{0.3cm}
 \vspace{0.2cm}
 \begin{tcolorbox}[colback=white,colframe=p,title=\textbf{[[OPT_TITLE]]},arc=[[BOX_ARC]]]
 [[OPT_MSG]]
