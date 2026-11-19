@@ -103,7 +103,7 @@ def export_excel(nom, titre, dev, fin):
     for col in ("A", "B", "C", "D"): ws.column_dimensions[col].width = 25
     wb.save("modele_financier.xlsx")
 def export_pitch_deck(lang, nom, titre, lieu, sec, desc, dev, inv, fin, c1):
-    ca1, ca2, ca3 = fin["ca"]; rn1, rn2, rn3 = fin["rn"]
+    ca1, ca2, ca3 = fin["ca"]; rn1, rn2, rn3 = fin["rn"] ; eb1, eb2, eb3 = fin["ebe"]
     tam, sam, som = fmt(ca3 * 18), fmt(ca3 * 5), fmt(ca3)
     dev_c = clean_latex(dev)
     sec_c = clean_latex(sec) if sec.strip() else "Services & Innovation"
@@ -136,32 +136,40 @@ def export_pitch_deck(lang, nom, titre, lieu, sec, desc, dev, inv, fin, c1):
         deck += "\\begin{frame}{10. Funding Request & Capital Allocation}\\begin{block}{Total Capital Required : " + fmt(inv) + " " + dev_c + "}\\begin{itemize}\\item \\textbf{Sponsor Equity (30\\%) :} " + fmt(inv*0.30) + " " + dev_c + "\\item \\textbf{Senior Debt / Investor Capital (70\\%) :} " + fmt(inv*0.70) + " " + dev_c + "\\item \\textbf{Use of Proceeds :} 75\\% productive CapEx and 25\\% working capital.\\end{itemize}\\end{block}\\end{frame}\\end{document}"
     with open("pitch_deck.tex", "w", encoding="utf-8") as f: f.write(deck)
     subprocess.run(["pdflatex", "-interaction=nonstopmode", "pitch_deck.tex"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    def ask_ai(client, prompt):
+    if not CLE_API: return None
+    for mod in ("gemini-2.5-flash", "gemini-2.0-flash"):
+        try:
+            res = client.models.generate_content(model=mod, contents=prompt, config=types.GenerateContentConfig(http_options=types.HttpOptions(timeout=15000)))
+            if res and res.text and len(res.text.strip()) > 40: return res.text
+        except Exception: continue
+    return None
 def build_all(lang, titre, nom, lieu, sec, norme, desc, inv, dev, prof, c1, c2, style="1. Banque d'Affaires Classique", choc_ca=0.0, choc_cout=0.0):
     fin = compute_model(inv, prof, choc_ca, choc_cout)
     ca1, ca2, ca3 = fin["ca"]; mb1, mb2, mb3 = fin["mb"]; eb1, eb2, eb3 = fin["ebe"]; rn1, rn2, rn3 = fin["rn"]
     emp, ann, cp1, i1, r1, cp2, i2, r2, cp3, i3 = fin["emp"]
     fig, ((ax1, ax2), (ax3, ax4)) = plt.subplots(2, 2, figsize=(12, 8), dpi=220)
-    fig.patch.set_facecolor('white'); x = np.arange(3); w = 0.25
-    ax1.bar(x - w, fin["ca"], w, label='CA', color=c1); ax1.bar(x, fin["ebe"], w, label='EBE', color=c2); ax1.bar(x + w, fin["rn"], w, label='Resultat Net', color='#2E7D32')
-    ax1.set_title('1. Trajectoire Triennale', fontweight='bold', color=c2); ax1.set_xticks(x); ax1.set_xticklabels(('An 1', 'An 2', 'An 3')); ax1.legend(); ax1.grid(axis='y', alpha=0.4)
-    mois = ('Jan','Fev','Mar','Avr','Mai','Juin','Juil','Aou','Sep','Oct','Nov','Dec')
+        fig.patch.set_facecolor('white'); x = np.arange(3); w = 0.25; en = (lang != "Français")
+    ax1.bar(x - w, fin["ca"], w, label='Revenue' if en else 'CA', color=c1); ax1.bar(x, fin["ebe"], w, label='EBITDA' if en else 'EBE', color=c2); ax1.bar(x + w, fin["rn"], w, label='Net Income' if en else 'Resultat Net', color='#2E7D32')
+    ax1.set_title('1. 3-Year Trajectory' if en else '1. Trajectoire Triennale', fontweight='bold', color=c2); ax1.set_xticks(x); ax1.set_xticklabels(('Year 1', 'Year 2', 'Year 3') if en else ('An 1', 'An 2', 'An 3')); ax1.legend(); ax1.grid(axis='y', alpha=0.4)
+    mois = ('Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec') if en else ('Jan','Fev','Mar','Avr','Mai','Juin','Juil','Aou','Sep','Oct','Nov','Dec')
     ax2.plot(mois, fin["treso"], marker='o', color=c1, linewidth=2); ax2.fill_between(mois, fin["treso"], color=c1, alpha=0.15)
-    ax2.set_title('2. Tresorerie Cumulee (12 Mois)', fontweight='bold', color=c2); ax2.grid(True, alpha=0.4)
-    ax3.bar(('CA', 'Marge Brute', 'EBE', 'Net'), (ca1, mb1, eb1, rn1), color=(c2, c1, '#4A6572', '#2E7D32'), width=0.5)
-    ax3.set_title('3. Cascade de Rentabilite (An 1)', fontweight='bold', color=c2); ax3.grid(axis='y', alpha=0.4)
+    ax2.set_title('2. Cumulative Cash Flow (12M)' if en else '2. Tresorerie Cumulee (12 Mois)', fontweight='bold', color=c2); ax2.grid(True, alpha=0.4)
+    ax3.bar(('Revenue', 'Gross Margin', 'EBITDA', 'Net') if en else ('CA', 'Marge Brute', 'EBE', 'Net'), (ca1, mb1, eb1, rn1), color=(c2, c1, '#4A6572', '#2E7D32'), width=0.5)
+    ax3.set_title('3. Profitability Waterfall (Y1)' if en else '3. Cascade de Rentabilite (An 1)', fontweight='bold', color=c2); ax3.grid(axis='y', alpha=0.4)
     ax4.hist(fin["sim"], bins=25, color=c1, edgecolor='white'); ax4.axvline(0, color='red', linestyle='--')
-    ax4.set_title(f'4. Merton Jump-Diffusion (Survie: {fin["proba"]:.1f}%)', fontweight='bold', color=c2); ax4.grid(axis='y', alpha=0.4)
+    ax4.set_title(f'4. Merton Jump-Diffusion (Survival: {fin["proba"]:.1f}%)' if en else f'4. Merton Jump-Diffusion (Survie: {fin["proba"]:.1f}%)', fontweight='bold', color=c2); ax4.grid(axis='y', alpha=0.4)
     plt.tight_layout(pad=2.0); plt.savefig("dashboard.png", dpi=220); plt.close()
     fig2, (bx1, bx2) = plt.subplots(1, 2, figsize=(12, 4.3), dpi=220); fig2.patch.set_facecolor('white')
-    vars_t = ('Prix / Volume CA', 'Cout Achats', 'Masse Salariale')
+    vars_t = ('Revenue / Price', 'Direct Costs', 'Payroll') if en else ('Prix / Volume CA', 'Cout Achats', 'Masse Salariale')
     low_v = (rn1 - ca1*0.15*0.68, rn1 - ca1*0.32*0.15, rn1 - ca1*0.28*0.15)
     high_v = (rn1 + ca1*0.15*0.68, rn1 + ca1*0.32*0.15, rn1 + ca1*0.28*0.15); y_pos = np.arange(3)
-    bx1.barh(y_pos, [h - rn1 for h in high_v], left=rn1, color='#2E7D32', height=0.4, label='Choc +15%')
-    bx1.barh(y_pos, [l - rn1 for l in low_v], left=rn1, color='#C0392B', height=0.4, label='Choc -15%')
-    bx1.axvline(rn1, color=c2, linewidth=1.5); bx1.set_yticks(y_pos); bx1.set_yticklabels(vars_t); bx1.set_title('5. Diagramme en Tornade', fontweight='bold', color=c2); bx1.legend(fontsize=8); bx1.grid(axis='x', alpha=0.4)
+    bx1.barh(y_pos, [h - rn1 for h in high_v], left=rn1, color='#2E7D32', height=0.4, label='Shock +15%' if en else 'Choc +15%')
+    bx1.barh(y_pos, [l - rn1 for l in low_v], left=rn1, color='#C0392B', height=0.4, label='Shock -15%' if en else 'Choc -15%')
+    bx1.axvline(rn1, color=c2, linewidth=1.5); bx1.set_yticks(y_pos); bx1.set_yticklabels(vars_t); bx1.set_title('5. Tornado Sensitivity Chart' if en else '5. Diagramme en Tornade', fontweight='bold', color=c2); bx1.legend(fontsize=8); bx1.grid(axis='x', alpha=0.4)
     vol = np.linspace(0, ca1 * 1.2, 50); cs1, _, _ = fin["cs"]; cf_tot = cs1 + fin["amort"] + i1
-    bx2.plot(vol, vol, label='Chiffre d Affaires', color=c1, linewidth=2.2); bx2.plot(vol, cf_tot + (vol * 0.32), label='Couts Totaux', color='#C0392B', linestyle='--', linewidth=2)
-    bx2.axvline(fin["sr"], color='#2E7D32', linestyle=':', linewidth=2, label=f'Seuil ({fmt(fin["sr"])})'); bx2.set_title('6. Point Mort (Break-Even)', fontweight='bold', color=c2); bx2.legend(fontsize=8); bx2.grid(True, alpha=0.4)
+    bx2.plot(vol, vol, label='Revenue' if en else 'Chiffre d Affaires', color=c1, linewidth=2.2); bx2.plot(vol, cf_tot + (vol * 0.32), label='Total Costs' if en else 'Couts Totaux', color='#C0392B', linestyle='--', linewidth=2)
+    bx2.axvline(fin["sr"], color='#2E7D32', linestyle=':', linewidth=2, label=f'Break-Even ({fmt(fin["sr"])})' if en else f'Seuil ({fmt(fin["sr"])})'); bx2.set_title('6. Break-Even Analysis' if en else '6. Point Mort (Break-Even)', fontweight='bold', color=c2); bx2.legend(fontsize=8); bx2.grid(True, alpha=0.4)
     plt.tight_layout(pad=1.8); plt.savefig("dashboard2.png", dpi=220); plt.close()
     macro = get_macro(dev, lieu); duree_roi = format_duree(fin["roi"]); dev_c = clean_latex(dev)
     sec_c = clean_latex(sec) if sec.strip() else "Services et Developpement"
