@@ -5,4 +5,4 @@ google-genai
 pdf2image
 Pillow
 openpyxl
-qrcode[pil]
+qrcode
