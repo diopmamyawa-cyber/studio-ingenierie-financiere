@@ -53,7 +53,7 @@ if "nom" not in st.session_state:
     st.session_state.update({"nom": "Groupe Atlantique Invest", "lieu": "Dakar, Sénégal", "titre": "Unité Industrielle & Logistique Intégrée", "sec": "Agro-industrie, Tech, Commerce, Transport, BTP", "desc": "Équipements modernes et contrats B2B sécurisés.", "inv": 15000000, "prof": "Réaliste", "lang": "Français", "dev": "F CFA (XOF - UEMOA)", "norme": "SYSCOHADA Révisé", "style": "2. Executive Moderne (Bandeau Latéral & Cartes)", "hex1": "#1D4ED8", "hex2": "#0F172A"})
 
 if "1." in menu:
-    st.html("""<div class="hero-light"><span class="pill-blue">NOUVELLE GÉNÉRATION • MARQUE BLANCHE TOTALE</span><h1 style="margin:14px 0 10px 0;font-size:32px;">Transformez votre projet en un dossier bancaire & investisseur de niveau institutionnel.</h1><p style="color:#475569;font-size:16px;max-width:820px;">Simulez vos risques en temps réel grâce à nos courbes dynamiques et téléchargez en 30 secondes votre <b>Dossier Bancaire LaTeX</b>, votre <b>Pitch Deck 10 Slides</b> (Problème, Solution, Friction, TAM/SAM/SOM) et votre <b>Classeur Excel (.xlsx)</b>.</p></div>""")
+    st.html("""<div class="hero-light"><span class="pill-blue">NOUVELLE GÉNÉRATION • FINTECH QUANTITATIVE STUDIO</span><h1 style="margin:14px 0 10px 0;font-size:32px;">Transformez votre projet en un dossier bancaire & investisseur de niveau institutionnel.</h1><p style="color:#475569;font-size:16px;max-width:820px;">Simulez vos risques en temps réel grâce à nos courbes dynamiques et téléchargez en 30 secondes votre <b>Dossier Bancaire LaTeX</b>, votre <b>Pitch Deck 10 Slides</b> (Problème, Solution, Friction, TAM/SAM/SOM) et votre <b>Classeur Excel (.xlsx)</b>.</p></div>""")
     c1, c2, c3 = st.columns(3)
     c1.html('<div class="card-white"><h3>📄 Dossier Bancaire PDF</h3><p style="color:#475569;">7 à 10 pages structurées aux normes SYSCOHADA, IFRS ou US GAAP avec 6 graphiques d\'audit.</p></div>')
     c2.html('<div class="card-white"><h3>📽️ Pitch Deck 10 Slides</h3><p style="color:#475569;">Présentation investisseur complète : Problème, Friction, Solution, Marché TAM/SAM/SOM et Roadmap.</p></div>')
@@ -61,7 +61,7 @@ if "1." in menu:
     st.success("👈 Utilisez le menu à gauche (**Étapes 2, 3 et 4**) pour paramétrer votre projet et tester les courbes interactives en direct !")
 
 elif "2." in menu:
-    st.subheader("⚙️ Configuration & Charte Graphique (100 % Marque Blanche)")
+    st.subheader("⚙️ Configuration & Charte Graphique ")
     col1, col2 = st.columns(2)
     with col1:
         st.session_state["style"] = st.selectbox("Style Éditorial du Rapport", ("1. Banque d'Affaires Classique (Goldman / Lazard)", "2. Executive Moderne (Bandeau Latéral & Cartes)", "3. Cabinet d'Audit Stratégique (Big Four)", "4. Tech & Venture Capital (Pitch Investor)"), index=1)
@@ -111,7 +111,7 @@ elif "3." in menu:
         st.plotly_chart(fig_mc, use_container_width=True)
 
 elif "4." in menu:
-    st.subheader("🚀 Génération & Téléchargement du Pack Complet (Marque Blanche)")
+    st.subheader("🚀 Génération & Téléchargement du Pack Complet ")
     if st.button("✨ GÉNÉRER MON PACK COMPLET (DOSSIER + PITCH DECK 10 SLIDES + EXCEL)", use_container_width=True):
         with st.spinner("Compilation LaTeX haute définition et génération du Pitch Deck & Excel..."):
             if build_all(st.session_state["lang"], st.session_state["titre"], st.session_state["nom"], st.session_state["lieu"], st.session_state["sec"], st.session_state["norme"], st.session_state["desc"], st.session_state["inv"], st.session_state["dev"], st.session_state["prof"], st.session_state["hex1"], st.session_state["hex2"], st.session_state["style"], st.session_state.get("choc_ca", 0.0), st.session_state.get("choc_cout", 0.0)):
@@ -124,7 +124,7 @@ elif "4." in menu:
                 st.error("❌ Erreur lors de la génération.")
 
     if st.session_state.get("ok"):
-        st.html('<div class="pay-card"><h3 style="color:#FFFFFF !important;">🔓 Débloquer vos 3 Livrables Officiels (100 % Marque Blanche)</h3><p style="color:#E2E8F0;">Réglez en ligne (<b>Wave, Orange Money, Free Money ou Visa/Mastercard</b>) pour recevoir votre <b>Code Unique 24h/24</b>, ou réglez <b>15 000 F CFA</b> au <b>78 463 35 93</b>.</p><a href="https://mychariow.co" target="_blank" style="display:inline-block;background:#3B82F6;color:#FFFFFF;padding:12px 24px;border-radius:10px;font-weight:700;text-decoration:none;margin-top:8px;">💳 ACHETER MON CODE D\'ACCÈS (15 000 F CFA / ~24 €)</a></div>')
+        st.html('<div class="pay-card"><h3 style="color:#FFFFFF !important;">🔓 Débloquer vos 3 Livrables Officiels</h3><p style="color:#E2E8F0;">Réglez en ligne (<b>Wave, Orange Money, Free Money ou Visa/Mastercard</b>) pour recevoir votre <b>Code Unique 24h/24</b>, ou réglez <b>15 000 F CFA</b> au <b>78 463 35 93</b>.</p><a href="https://mychariow.co" target="_blank" style="display:inline-block;background:#3B82F6;color:#FFFFFF;padding:12px 24px;border-radius:10px;font-weight:700;text-decoration:none;margin-top:8px;">💳 ACHETER MON CODE D\'ACCÈS (15 000 F CFA / ~24 €)</a></div>')
         code = st.text_input("Entrez votre Code Unique :", type="password")
         if code in st.session_state["codes"]:
             b1, b2, b3 = st.columns(3)
