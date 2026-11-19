@@ -1,5 +1,13 @@
 texlive-latex-base
+texlive-latex-recommended
+texlive-latex-extra
+texlive-fonts-recommended
 texlive-lang-french
 texlive-lang-english
-texlive-latex-extra
+texlive-lang-spanish
+texlive-lang-portuguese
+texlive-lang-german
+texlive-lang-italian
+texlive-lang-dutch
+texlive-lang-arabic
 poppler-utils
