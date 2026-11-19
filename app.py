@@ -47,8 +47,6 @@ with st.sidebar:
         "🚀 4. Générer & Télécharger",
         "🔐 5. Administration"
     ])
-    st.divider()
-    st.info("💡 **100 % Marque Blanche** : Vos livrables portent uniquement le nom de votre entreprise.")
 st.html("""<div class="top-bar"><div><span style="font-size:20px;font-weight:800;color:#0F172A;">🏛️ MATRIXPLAN EXPRESS</span> &nbsp; <span class="pill-blue">FINTECH QUANTITATIVE STUDIO</span></div><div style="font-size:13px;color:#64748B;">SYSCOHADA · IFRS · US GAAP · Simulation Stochastique</div></div>""")
 
 if "nom" not in st.session_state:
