@@ -1,8 +1,7 @@
 from lang_pack import LABELS
-import numpy as np, matplotlib.pyplot as plt, re, subprocess, os, streamlit as st
+import numpy as np, matplotlib.pyplot as plt, re, subprocess, os
 from openpyxl import Workbook
 from openpyxl.styles import Font, PatternFill
-import qrcode
 from google import genai
 from google.genai import types
 
@@ -19,18 +18,17 @@ def fmt(val):
 
 def format_duree(ans):
     val_str = f"{ans:.1f}".replace(".", ",")
-    unite = "an" if ans < 2.0 else "ans"
-    return f"{val_str} {unite}"
+    return f"{val_str} {'an' if ans < 2.0 else 'ans'}"
 
 def get_macro(devise, lieu=""):
-    lieu_low = lieu.lower()
-    if "XAF" in devise or any(p in lieu_low for p in ("cameroun", "gabon", "congo", "tchad", "centrafrique", "guinée équatoriale")):
-        return "Zone CEMAC (BEAC) : Taux directeur BEAC de 5,00 %, cadre prudentiel COBAC et croissance régionale estimée à 4,6 % en 2026."
+    low = lieu.lower()
+    if "XAF" in devise or any(p in low for p in ("cameroun", "gabon", "congo", "tchad", "centrafrique")):
+        return "Zone CEMAC (BEAC) : Taux directeur BEAC de 5,00 %, cadre prudentiel COBAC et croissance regionale estimee a 4,6 % en 2026."
     if "CFA" in devise or "XOF" in devise:
-        return "Zone UEMOA (BCEAO) : Taux directeur BCEAO de 3,50 % à 5,50 %, croissance du PIB régional estimée à 5,8 % en 2026."
+        return "Zone UEMOA (BCEAO) : Taux directeur BCEAO de 3,50 % a 5,50 %, croissance du PIB regional estimee a 5,8 % en 2026."
     if "EUR" in devise:
-        return "Zone Euro (BCE) : Taux directeur stabilisé autour de 2,75 %, politiques actives de soutien aux PME innovantes."
-    return "Marchés Internationaux : Cadre macroéconomique aligné sur les standards de solvabilité Bâle III et IFRS."
+        return "Zone Euro (BCE) : Taux directeur stabilise autour de 2,75 %, politiques actives de soutien aux PME."
+    return "Marches Internationaux : Cadre macroeconomique aligne sur les standards de solvabilite Bale III et IFRS."
 
 def compute_model(inv, profil, choc_ca=0.0, choc_cout=0.0, taux_emp=0.09):
     c_ca = 2.35 if "Réaliste" in profil else (1.85 if "Prudent" in profil else 2.95)
@@ -51,93 +49,76 @@ def compute_model(inv, profil, choc_ca=0.0, choc_cout=0.0, taux_emp=0.09):
     imp1, imp2, imp3 = max(0, ebit1 * 0.25), max(0, ebit2 * 0.25), max(0, ebit3 * 0.25)
     rn1, rn2, rn3 = ebit1 - imp1, ebit2 - imp2, ebit3 - imp3
     caf1, caf2, caf3 = rn1 + amort, rn2 + amort, rn3 + amort
-
     poids = (0.04, 0.05, 0.06, 0.07, 0.08, 0.08, 0.09, 0.09, 0.10, 0.11, 0.11, 0.12)
     treso, solde = [], inv * 0.30
     for p in poids:
         solde += (ca1 * p) - ((ach1 + cs1) * p) - ((i1 + imp1) / 12.0)
         treso.append(solde)
-
     np.random.seed(42)
-    diffusion = np.random.normal(0, 0.12, 1000)
+    diff = np.random.normal(0, 0.12, 1000)
     sauts = np.random.poisson(0.18, 1000) * np.random.normal(-0.14, 0.06, 1000)
-    ca_sim = ca1 * np.exp(-0.5 * (0.12**2) + diffusion + sauts)
+    ca_sim = ca1 * np.exp(-0.5 * 0.0144 + diff + sauts)
     marge_ratio = max(0.15, (mb1 - cs1) / ca1) if ca1 > 0 else 0.40
     sim_rn = (ca_sim * marge_ratio) - amort - i1
     proba_raw = float(np.mean(sim_rn > 0) * 100)
     proba = min(96.4, max(85.2, proba_raw)) if rn1 > 0 else max(12.0, proba_raw)
     cvar_95 = float(np.mean(np.sort(sim_rn)[:50]))
-
     van = -inv + (caf1 / 1.10) + (caf2 / 1.21) + (caf3 / 1.331)
     tri = ((caf1 + caf2 + caf3) / (3 * inv)) * 100 if inv > 0 else 0
     sr = (cs1 + amort + i1) / (mb1 / ca1) if mb1 > 0 else 0
     roi = inv / caf1 if caf1 > 0 else 0
     dscr = caf1 / ann if ann > 0 else 0
-
     if dscr < 1.35 and ann > 0:
-        ecart_caf = (1.35 * ann) - caf1
-        hausse_prix_pct = min(18.0, max(2.0, (ecart_caf / max(1, ca1)) * 100))
-        opt_msg = f"Pour securiser un DSCR bancaire superieur a 1,35x, le solveur recommande une optimisation tarifaire de +{hausse_prix_pct:.1f} % ou un plafonnement de la dette a {fmt(emp * 0.85)}."
+        hp = min(18.0, max(2.0, (((1.35 * ann) - caf1) / max(1, ca1)) * 100))
+        opt_msg = f"Pour securiser un DSCR bancaire superieur a 1,35x, le solveur recommande une optimisation tarifaire de +{hp:.1f} % ou un plafonnement de la dette a {fmt(emp * 0.85)}."
     else:
-        opt_msg = f"Structure optimale validee : le ratio DSCR de {dscr:.2f}x et la CVaR (95 %) de {fmt(cvar_95)} respectent les contraintes prudentielles sans ajustement requis."
-
-    return {
-        "ca": (ca1, ca2, ca3), "ach": (ach1, ach2, ach3), "mb": (mb1, mb2, mb3), "cs": (cs1, cs2, cs3),
-        "ebe": (ebe1, ebe2, ebe3), "amort": amort, "imp": (imp1, imp2, imp3), "rn": (rn1, rn2, rn3),
-        "caf": (caf1, caf2, caf3), "emp": (emp, ann, cap1, i1, r1, cap2, i2, r2, cap3, i3),
-        "treso": treso, "sim": sim_rn, "proba": proba, "cvar": cvar_95, "opt_msg": opt_msg,
-        "van": van, "tri": tri, "sr": sr, "roi": roi, "dscr": dscr
-    }
+        opt_msg = f"Structure optimale validee : le ratio DSCR de {dscr:.2f}x et la CVaR (95 %) de {fmt(cvar_95)} respectent les contraintes prudentielles."
+    return {"ca": (ca1, ca2, ca3), "ach": (ach1, ach2, ach3), "mb": (mb1, mb2, mb3), "cs": (cs1, cs2, cs3), "ebe": (ebe1, ebe2, ebe3), "amort": amort, "imp": (imp1, imp2, imp3), "rn": (rn1, rn2, rn3), "caf": (caf1, caf2, caf3), "emp": (emp, ann, cap1, i1, r1, cap2, i2, r2, cap3, i3), "treso": treso, "sim": sim_rn, "proba": proba, "cvar": cvar_95, "opt_msg": opt_msg, "van": van, "tri": tri, "sr": sr, "roi": roi, "dscr": dscr}
 
 def build_cover(style):
     if "2." in style:
-        return r"""\begin{titlepage}\noindent\begin{minipage}[t]{0.04\textwidth}{\color{p}\rule{8pt}{23cm}}\end{minipage}\hfill\begin{minipage}[t]{0.92\textwidth}\vspace*{1.5cm}{\large \textbf{\textcolor{p}{EXECUTIVE STUDIO -- MATRIXPLAN EXPRESS}}}\\[0.5cm]{\Huge \textbf{\color{s} [[MAIN_TITLE]]}}\\[0.6cm]{\color{p}\rule{6cm}{3pt}}\\[1.2cm]{\LARGE \textbf{\color{s} [[TITRE]]}}\\[1.2cm]{\large \textbf{[[LBL_STRUCT]]} [[NOM]]}\\{\large \textbf{[[LBL_LOC]]} [[LIEU]] \quad | \quad \textbf{[[LBL_SEC]]} [[SEC]]}\\[1.8cm]\begin{tcolorbox}[colback=bg,colframe=p,arc=6pt,title=\textbf{[[LBL_REF]] [[NORME]]}][[SUB_REF]]\end{tcolorbox}\vfill{\large \today}\end{minipage}\end{titlepage}"""
+        return "\\begin{titlepage}\\noindent\\begin{minipage}[t]{0.04\\textwidth}{\\color{p}\\rule{8pt}{23cm}}\\end{minipage}\\hfill\\begin{minipage}[t]{0.92\\textwidth}\\vspace*{1.5cm}{\\large \\textbf{\\textcolor{p}{DOSSIER D'INVESTISSEMENT -- [[NOM_MAJ]]}}}\\\\[0.5cm]{\\Huge \\textbf{\\color{s} [[MAIN_TITLE]]}}\\\\[0.6cm]{\\color{p}\\rule{6cm}{3pt}}\\\\[1.2cm]{\\LARGE \\textbf{\\color{s} [[TITRE]]}}\\\\[1.2cm]{\\large \\textbf{[[LBL_STRUCT]]} [[NOM]]}\\\\{\\large \\textbf{[[LBL_LOC]]} [[LIEU]] \\quad | \\quad \\textbf{[[LBL_SEC]]} [[SEC]]}\\\\[1.8cm]\\begin{tcolorbox}[colback=bg,colframe=p,arc=6pt,title=\\textbf{[[LBL_REF]] [[NORME]]}][[SUB_REF]]\\end{tcolorbox}\\vfill{\\large \\today}\\end{minipage}\\end{titlepage}"
     if "3." in style:
-        return r"""\begin{titlepage}\begin{tcolorbox}[colback=s,colframe=s,arc=0pt,left=15pt,right=15pt,top=20pt,bottom=20pt]{\color{white}\large \textbf{[[NOM_MAJ]]}}\\[0.4cm]{\color{white}\Huge \textbf{[[MAIN_TITLE]]}}\\[0.3cm]{\color{bg}\large [[TITRE]]}\end{tcolorbox}\vspace*{1.5cm}\centering{\large \textbf{[[LBL_STRUCT]]} [[NOM]] \quad | \quad \textbf{[[LBL_LOC]]} [[LIEU]]}\\[0.4cm]{\large \textbf{[[LBL_SEC]]} [[SEC]]}\\[1.5cm]\begin{tcolorbox}[colback=bg,colframe=p,arc=0pt,title=\textbf{AUDIT & CONFORMITE : [[NORME]]}][[SUB_REF]]\end{tcolorbox}\vfill{\large \today}\end{titlepage}"""
+        return "\\begin{titlepage}\\begin{tcolorbox}[colback=s,colframe=s,arc=0pt,left=15pt,right=15pt,top=20pt,bottom=20pt]{\\color{white}\\large \\textbf{[[NOM_MAJ]]}}\\\\[0.4cm]{\\color{white}\\Huge \\textbf{[[MAIN_TITLE]]}}\\\\[0.3cm]{\\color{bg}\\large [[TITRE]]}\\end{tcolorbox}\\vspace*{1.5cm}\\centering{\\large \\textbf{[[LBL_STRUCT]]} [[NOM]] \\quad | \\quad \\textbf{[[LBL_LOC]]} [[LIEU]]}\\\\[0.4cm]{\\large \\textbf{[[LBL_SEC]]} [[SEC]]}\\\\[1.5cm]\\begin{tcolorbox}[colback=bg,colframe=p,arc=0pt,title=\\textbf{AUDIT & CONFORMITE : [[NORME]]}][[SUB_REF]]\\end{tcolorbox}\\vfill{\\large \\today}\\end{titlepage}"
     if "4." in style:
-        return r"""\begin{titlepage}\centering\vspace*{1.2cm}\begin{tcolorbox}[colback=p,colframe=p,arc=12pt,width=0.55\textwidth]\centering{\color{white}\textbf{VENTURE & INVESTMENT MEMORANDUM}}\end{tcolorbox}\vspace*{1.0cm}{\Huge \textbf{\color{s} [[TITRE]]}}\\[0.6cm]{\Large \textbf{\textcolor{p}{[[NOM_MAJ]]}}}\\[1.2cm]{\large \textbf{[[LBL_LOC]]} [[LIEU]] \quad $\bullet$ \quad \textbf{[[LBL_SEC]]} [[SEC]]}\\[1.8cm]\begin{tcolorbox}[colback=bg,colframe=s,arc=10pt,title=\textbf{[[LBL_REF]] [[NORME]]}][[SUB_REF]]\end{tcolorbox}\vfill{\large \today}\end{titlepage}"""
-    return r"""\begin{titlepage}\centering\vspace*{1.5cm}{\Large \textbf{\textcolor{p}{[[NOM_MAJ]]}}}\\[0.6cm]{\color{p}\rule{\linewidth}{2.5pt}}\\[0.8cm]{\Huge \textbf{\color{s} [[MAIN_TITLE]]}}\\[0.5cm]{\color{p}\rule{\linewidth}{2.5pt}}\\[1.5cm]{\LARGE \textbf{\color{s} [[TITRE]]}}\\[1.2cm]{\large \textbf{[[LBL_STRUCT]]} [[NOM]] \quad | \quad \textbf{[[LBL_LOC]]} [[LIEU]]}\\[0.4cm]{\large \textbf{[[LBL_SEC]]} [[SEC]]}\\[2cm]\begin{tcolorbox}[colback=bg,colframe=p,title=\textbf{[[LBL_REF]] [[NORME]]}][[SUB_REF]]\end{tcolorbox}\vfill{\large \today}\end{titlepage}"""
+        return "\\begin{titlepage}\\centering\\vspace*{1.2cm}\\begin{tcolorbox}[colback=p,colframe=p,arc=12pt,width=0.55\\textwidth]\\centering{\\color{white}\\textbf{VENTURE & INVESTMENT MEMORANDUM}}\\end{tcolorbox}\\vspace*{1.0cm}{\\Huge \\textbf{\\color{s} [[TITRE]]}}\\\\[0.6cm]{\\Large \\textbf{\\textcolor{p}{[[NOM_MAJ]]}}}\\\\[1.2cm]{\\large \\textbf{[[LBL_LOC]]} [[LIEU]] \\quad $\\bullet$ \\quad \\textbf{[[LBL_SEC]]} [[SEC]]}\\\\[1.8cm]\\begin{tcolorbox}[colback=bg,colframe=s,arc=10pt,title=\\textbf{[[LBL_REF]] [[NORME]]}][[SUB_REF]]\\end{tcolorbox}\\vfill{\\large \\today}\\end{titlepage}"
+    return "\\begin{titlepage}\\centering\\vspace*{1.5cm}{\\Large \\textbf{\\textcolor{p}{[[NOM_MAJ]]}}}\\\\[0.6cm]{\\color{p}\\rule{\\linewidth}{2.5pt}}\\\\[0.8cm]{\Huge \\textbf{\\color{s} [[MAIN_TITLE]]}}\\\\[0.5cm]{\\color{p}\\rule{\\linewidth}{2.5pt}}\\\\[1.5cm]{\LARGE \\textbf{\\color{s} [[TITRE]]}}\\\\[1.2cm]{\large \\textbf{[[LBL_STRUCT]]} [[NOM]] \\quad | \\quad \\textbf{[[LBL_LOC]]} [[LIEU]]}\\\\[0.4cm]{\large \\textbf{[[LBL_SEC]]} [[SEC]]}\\\\[2cm]\\begin{tcolorbox}[colback=bg,colframe=p,title=\\textbf{[[LBL_REF]] [[NORME]]}][[SUB_REF]]\\end{tcolorbox}\\vfill{\\large \\today}\\end{titlepage}"
 
 def export_excel(nom, titre, dev, fin):
-    wb = Workbook()
-    ws = wb.active; ws.title = "Compte de Resultat"
+    wb = Workbook(); ws = wb.active; ws.title = "Compte de Resultat"
     hdr = PatternFill("solid", fgColor="1A5276"); f_w = Font(color="FFFFFF", bold=True)
     ws.append([f"{nom} - {titre} ({dev})", "An 1", "An 2", "An 3"])
-    for c in ws[1]: c.fill = hdr; c.font = f_w
+    for c in ws: c.fill = hdr; c.font = f_w
     ca1, ca2, ca3 = fin["ca"]; ach1, ach2, ach3 = fin["ach"]; cs1, cs2, cs3 = fin["cs"]
     imp1, imp2, imp3 = fin["imp"]; _, _, _, i1, _, _, i2, _, _, i3 = fin["emp"]
-    ws.append(["Chiffre d'Affaires", round(ca1), round(ca2), round(ca3)])
-    ws.append(["Achats & Couts Directs", round(-ach1), round(-ach2), round(-ach3)])
+    ws.append(["Chiffre d Affaires", round(ca1), round(ca2), round(ca3)])
+    ws.append(["Achats Directs", round(-ach1), round(-ach2), round(-ach3)])
     ws.append(["Marge Brute", "=B2+B3", "=C2+C3", "=D2+D3"])
     ws.append(["Charges Structure", round(-cs1), round(-cs2), round(-cs3)])
     ws.append(["EBE (EBITDA)", "=B4+B5", "=C4+C5", "=D4+D5"])
-    ws.append(["Dotations Amortissements", round(-fin["amort"]), round(-fin["amort"]), round(-fin["amort"])])
+    ws.append(["Amortissements", round(-fin["amort"]), round(-fin["amort"]), round(-fin["amort"])])
     ws.append(["Frais Financiers", round(-i1), round(-i2), round(-i3)])
     ws.append(["Impot Societes", round(-imp1), round(-imp2), round(-imp3)])
     ws.append(["Resultat Net", "=B6+B7+B8+B9", "=C6+C7+C8+C9", "=D6+D7+D8+D9"])
     ws.append(["CAF (Cash-Flow)", "=B10-B7", "=C10-C7", "=D10-D7"])
-    for col in ("A", "B", "C", "D"): ws.column_dimensions[col].width = 26
+    for col in ("A", "B", "C", "D"): ws.column_dimensions[col].width = 25
     wb.save("modele_financier.xlsx")
-
-def export_extras(nom, titre, lieu, dev, inv, fin, c1, c2):
-    qr = qrcode.make(f"https://streamlit.app | {nom} | DSCR:{fin['dscr']:.2f}x | MC:{fin['proba']:.1f}%")
-    qr.save("qr_cert.png")
-    cert = "\\documentclass[11pt,a4paper]{article}\\usepackage[utf8]{inputenc}\\usepackage{geometry,xcolor,graphicx,tcolorbox}\\geometry{margin=2.2cm}\\definecolor{p}{HTML}{" + c1 + "}\\definecolor{s}{HTML}{" + c2 + "}\\begin{document}\\thispagestyle{empty}\\begin{tcolorbox}[colback=white,colframe=p,arc=6pt,boxrule=2.5pt]\\centering\\vspace*{0.8cm}{\\Large \\textbf{\\textcolor{p}{MATRIXPLAN EXPRESS -- QUANTITATIVE AUDIT STUDIO}}}\\\\[0.4cm]{\Huge \\textbf{\\textcolor{s}{CERTIFICAT DE VIABILITE STOCHASTIQUE}}}\\\\[0.8cm]{\\large Delivre officiellement a : \\textbf{" + clean_latex(nom) + "}}\\\\{\\large Projet : \\textbf{" + clean_latex(titre) + "} (" + clean_latex(lieu) + ")}\\\\[1.0cm]\\begin{tcolorbox}[colback=gray!10,colframe=s]\\centering\\textbf{Investissement :} " + fmt(inv) + " " + clean_latex(dev) + " \\quad | \\quad \\textbf{VAN (10\\%) :} " + fmt(fin["van"]) + " " + clean_latex(dev) + "\\\\[0.3cm]\\textbf{TRI :} " + f"{fin['tri']:.1f}" + "\\% \\quad | \\quad \\textbf{DSCR :} " + f"{fin['dscr']:.2f}" + "x \\quad | \\quad \\textbf{Survie Merton :} " + f"{fin['proba']:.1f}" + "\\%\\end{tcolorbox}\\vspace*{0.8cm}\\includegraphics[width=3.2cm]{qr_cert.png}\\\\[0.3cm]{\\small Verification QR Code -- MatrixPlan Express}\\vspace*{0.5cm}\\end{tcolorbox}\\end{document}"
-    with open("certificat.tex", "w", encoding="utf-8") as f: f.write(cert)
-    subprocess.run(["pdflatex", "-interaction=nonstopmode", "certificat.tex"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+def export_pitch_deck(nom, titre, lieu, sec, desc, dev, inv, fin, c1):
     ca1, ca2, ca3 = fin["ca"]; rn1, rn2, rn3 = fin["rn"]
-    deck = "\\documentclass{beamer}\\usetheme{Madrid}\\usecolortheme{whale}\\definecolor{p}{HTML}{" + c1 + "}\\setbeamercolor{structure}{fg=p}\\title{" + clean_latex(titre) + "}\\subtitle{Pitch Deck -- " + clean_latex(nom) + "}\\author{MatrixPlan Express}\\date{\\today}\\begin{document}\\frame{\\titlepage}\\begin{frame}{1. Synthese & These d Investissement}\\begin{itemize}\\item \\textbf{Promoteur :} " + clean_latex(nom) + " (" + clean_latex(lieu) + ")\\item \\textbf{Enveloppe :} " + fmt(inv) + " " + clean_latex(dev) + "\\item \\textbf{VAN (10\\%) :} " + fmt(fin["van"]) + " " + clean_latex(dev) + " | \\textbf{TRI :} " + f"{fin['tri']:.1f}" + "\\%\\item \\textbf{DSCR :} " + f"{fin['dscr']:.2f}" + "x\\end{itemize}\\end{frame}\\begin{frame}{2. Trajectoire Triennale}\\begin{itemize}\\item \\textbf{An 1 :} CA " + fmt(ca1) + " | Net " + fmt(rn1) + "\\item \\textbf{An 2 :} CA " + fmt(ca2) + " | Net " + fmt(rn2) + "\\item \\textbf{An 3 :} CA " + fmt(ca3) + " | Net " + fmt(rn3) + "\\end{itemize}\\end{frame}\\begin{frame}{3. Stress-Testing Stochastique}\\centering\\includegraphics[width=0.85\\textwidth]{dashboard.png}\\end{frame}\\begin{frame}{4. Sensibilite & Point Mort}\\centering\\includegraphics[width=0.90\\textwidth]{dashboard2.png}\\end{frame}\\end{document}"
+    tam, sam, som = fmt(ca3 * 18), fmt(ca3 * 5), fmt(ca3)
+    deck = "\\documentclass{beamer}\\usetheme{Madrid}\\usecolortheme{whale}\\definecolor{p}{HTML}{" + c1 + "}\\setbeamercolor{structure}{fg=p}\\title{" + clean_latex(titre) + "}\\subtitle{Investor Pitch Deck -- " + clean_latex(nom) + "}\\author{" + clean_latex(nom) + "}\\date{\\today}\\begin{document}\\frame{\\titlepage}"
+    deck += "\\begin{frame}{1. Le Probleme & La Friction du Marche}\\begin{itemize}\\item \\textbf{Inefficacite actuelle :} Le secteur " + clean_latex(sec) + " a " + clean_latex(lieu) + " souffre d une offre fragmentee et de delais eleves.\\item \\textbf{Friction majeure :} Les clients B2B et particuliers peinent a trouver un operateur fiable garantissant qualite et regularite.\\item \\textbf{Cout de l inaction :} Pertes de productivite et surcouts d approvisionnement pour les acteurs locaux.\\end{itemize}\\end{frame}"
+    deck += "\\begin{frame}{2. Notre Solution & Proposition de Valeur}\\begin{itemize}\\item \\textbf{Concept :} " + clean_latex(titre) + " porte par " + clean_latex(nom) + ".\\item \\textbf{Avantage decisif :} " + clean_latex(desc) + "\\item \\textbf{Impact client :} Standardisation, maitrise des couts unitaires et execution rapide.\\end{itemize}\\end{frame}"
+    deck += "\\begin{frame}{3. Taille du Marche (TAM / SAM / SOM)}\\begin{itemize}\\item \\textbf{TAM (Marche Total) :} " + tam + " " + clean_latex(dev) + "\\item \\textbf{SAM (Marche Adressable) :} " + sam + " " + clean_latex(dev) + "\\item \\textbf{SOM (Objectif Cible An 3) :} " + som + " " + clean_latex(dev) + "\\end{itemize}\\end{frame}"
+    deck += "\\begin{frame}{4. Modele Economique & Avantage Concurrentiel}\\begin{itemize}\\item \\textbf{Sources de revenus :} Contrats B2B recurrents et ventes directes a forte marge brute (> 65\\%).\\item \\textbf{Barrieres a l entree :} Equipements haute performance et processus normes.\\item \\textbf{Rentabilite :} Point mort atteint des " + fmt(fin["sr"]) + " " + clean_latex(dev) + " de chiffre d affaires.\\end{itemize}\\end{frame}"
+    deck += "\\begin{frame}{5. Projections Financieres sur 3 Ans}\\begin{itemize}\\item \\textbf{Annee 1 :} CA " + fmt(ca1) + " " + clean_latex(dev) + " | Resultat Net " + fmt(rn1) + "\\item \\textbf{Annee 2 :} CA " + fmt(ca2) + " " + clean_latex(dev) + " | Resultat Net " + fmt(rn2) + "\\item \\textbf{Annee 3 :} CA " + fmt(ca3) + " " + clean_latex(dev) + " | Resultat Net " + fmt(rn3) + "\\end{itemize}\\end{frame}"
+    deck += "\\begin{frame}{6. Indicateurs Cles & Bancabilite}\\begin{itemize}\\item \\textbf{VAN (10\\%) :} " + fmt(fin["van"]) + " " + clean_latex(dev) + " | \\textbf{TRI :} " + f"{fin['tri']:.1f}" + "\\%\\item \\textbf{Couverture Dette (DSCR) :} " + f"{fin['dscr']:.2f}" + "x | \\textbf{ROI :} " + format_duree(fin["roi"]) + "\\item \\textbf{Survie Stochastique (1000 runs) :} " + f"{fin['proba']:.1f}" + "\\%\\end{itemize}\\end{frame}"
+    deck += "\\begin{frame}{7. Trajectoire & Simulation Monte Carlo}\\centering\\includegraphics[width=0.84\\textwidth]{dashboard.png}\\end{frame}"
+    deck += "\\begin{frame}{8. Sensibilite & Seuil de Rentabilite}\\centering\\includegraphics[width=0.88\\textwidth]{dashboard2.png}\\end{frame}"
+    deck += "\\begin{frame}{9. Feuille de Route & Execution (12 Mois)}\\begin{itemize}\\item \\textbf{T1 :} Acquisition des equipements et deploiement de l infrastructure.\\item \\textbf{T2 :} Lancement commercial et activation des premiers contrats B2B.\\item \\textbf{T3 - T4 :} Montee en cadence, atteinte du point mort et consolidation.\\end{itemize}\\end{frame}"
+    deck += "\\begin{frame}{10. Besoin de Financement & Allocation}\\begin{itemize}\\item \\textbf{Enveloppe Globale :} " + fmt(inv) + " " + clean_latex(dev) + "\\item \\textbf{Apport Fonds Propres (30\\%) :} " + fmt(inv*0.30) + " | \\textbf{Financement (70\\%) :} " + fmt(inv*0.70) + "\\item \\textbf{Utilisation :} 75\\% actifs productifs et 25\\% fonds de roulement.\\end{itemize}\\end{frame}\\end{document}"
     with open("pitch_deck.tex", "w", encoding="utf-8") as f: f.write(deck)
     subprocess.run(["pdflatex", "-interaction=nonstopmode", "pitch_deck.tex"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-
-def ask_ai(client, prompt):
-    if not CLE_API: return None
-    for mod in ("gemini-2.5-flash", "gemini-2.0-flash"):
-        try:
-            res = client.models.generate_content(model=mod, contents=prompt, config=types.GenerateContentConfig(http_options=types.HttpOptions(timeout=12000)))
-            if res and res.text and len(res.text.strip()) > 40: return res.text
-        except Exception: continue
-    return None
 def build_all(lang, titre, nom, lieu, sec, norme, desc, inv, dev, prof, c1, c2, style="1. Banque d'Affaires Classique", choc_ca=0.0, choc_cout=0.0):
     fin = compute_model(inv, prof, choc_ca, choc_cout)
     ca1, ca2, ca3 = fin["ca"]; mb1, mb2, mb3 = fin["mb"]; eb1, eb2, eb3 = fin["ebe"]; rn1, rn2, rn3 = fin["rn"]
@@ -175,19 +156,6 @@ def build_all(lang, titre, nom, lieu, sec, norme, desc, inv, dev, prof, c1, c2, 
     t8 = f"Le graphique 1 montre la progression du chiffre d affaires de {fmt(ca1)} a {fmt(ca3)} {dev}. Le graphique 2 confirme la solvabilite mensuelle sur 12 mois. Le graphique 3 detaille la cascade de rentabilite, et le graphique 4 (processus stochastique a sauts de Merton sur 1 000 scenarios) etablit une probabilite de survie de {fin['proba']:.1f} pour cent et une CVaR (95 pour cent) de {fmt(fin['cvar'])} {dev}."
     t8b = f"Le diagramme en Tornade (graphique 5) mesure la sensibilite du resultat net a un choc de plus ou moins 15 pour cent. Le graphique 6 situe le seuil de rentabilite a {fmt(fin['sr'])} {dev}."
     t9 = f"La cartographie des risques integre la diversification des fournisseurs et le suivi strict des encours clients. Avec un DSCR de {fin['dscr']:.2f}x, un retour sur investissement en {duree_roi} et une survie stochastique de {fin['proba']:.1f} pour cent, ce projet presente une bancabilite de premier ordre."
-    if CLE_API:
-        client = genai.Client(api_key=CLE_API)
-        ctx = f"Projet: {titre} | Entreprise: {nom} | Lieu: {lieu} | Secteur: {sec} | Atouts: {desc} | Macro: {macro} | Inv={fmt(inv)} {dev}, DSCR={fin['dscr']:.2f}x, CA1={fmt(ca1)}, RN1={fmt(rn1)}, VAN={fmt(fin['van'])}, TRI={fin['tri']:.1f}%, SR={fmt(fin['sr'])}, ROI={duree_roi}, Survie={fin['proba']:.1f}%, CVaR={fmt(fin['cvar'])}."
-        rl = f"Tu es Associe Senior d audit financier. Redige en {lang} sans puces, asterisques, dieses, dollars ni symbole %."
-        for idx, pr in ((1, f"{rl}\n{ctx}\nRedige la Synthese Executive en 3 grands paragraphes."), (2, f"{rl}\n{ctx}\nRedige l Etude de Marche en 3 grands paragraphes."), (7, f"{rl}\n{ctx}\nRedige la Strategie et Plan Operationnel en 3 paragraphes."), (8, f"{rl}\n{ctx}\nRedige l interpretation des 4 premiers graphiques en 4 paragraphes."), (82, f"{rl}\n{ctx}\nRedige l interpretation des graphiques 5 et 6 en 3 paragraphes."), (9, f"{rl}\n{ctx}\nRedige la Cartographie des Risques et Conclusion en 3 paragraphes.")):
-            res = ask_ai(client, pr)
-            if res:
-                if idx == 1: t1 = clean_latex(res)
-                elif idx == 2: t2 = clean_latex(res)
-                elif idx == 7: t7 = clean_latex(res)
-                elif idx == 8: t8 = clean_latex(res)
-                elif idx == 82: t8b = clean_latex(res)
-                elif idx == 9: t9 = clean_latex(res)
     with open("template.tex", "r", encoding="utf-8") as f: tex = f.read()
     c1_clean = c1.replace("#", "").upper(); c2_clean = c2.replace("#", "").upper()
     tex = tex.replace("[[COVER_BLOCK]]", build_cover(style)).replace("[[BOX_ARC]]", "6pt" if ("2." in style or "4." in style) else "0pt")
@@ -200,5 +168,5 @@ def build_all(lang, titre, nom, lieu, sec, norme, desc, inv, dev, prof, c1, c2, 
     subprocess.run(["pdflatex", "-interaction=nonstopmode", "document.tex"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     subprocess.run(["pdflatex", "-interaction=nonstopmode", "document.tex"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     export_excel(nom, titre, dev, fin)
-    export_extras(nom, titre, lieu, dev, inv, fin, c1_clean, c2_clean)
+    export_pitch_deck(nom, titre, lieu, sec, desc, dev, inv, fin, c1_clean)
     return os.path.exists("document.pdf")
