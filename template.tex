@@ -4,7 +4,7 @@
 \usepackage[[[BABEL]]]{babel}
 \usepackage{geometry,booktabs,xcolor,graphicx,fancyhdr,setspace,tcolorbox,float,tabularx}
 
-\geometry{margin=2.0cm, headheight=15pt}
+\geometry{margin=2.0cm, headheight=16pt}
 \setstretch{1.22}
 \definecolor{p}{HTML}{[[C1]]}
 \definecolor{s}{HTML}{[[C2]]}
@@ -14,37 +14,26 @@
 \fancyhf{}
 \lhead{\textcolor{s}{\textbf{[[NOM]]}}}
 \rhead{\textcolor{gray}{[[TITRE]]}}
-\cfoot{\thepage}
+\cfoot{\textcolor{gray}{MatrixPlan Express — Studio Quantitatif} \quad | \quad \thepage}
 \sloppy
 
 \begin{document}
 
-\begin{titlepage}
-    \centering
-    \vspace*{1.5cm}
-    {\Large \textbf{\textcolor{p}{[[NOM_MAJ]]}}}\\[0.6cm]
-    {\color{p}\rule{\linewidth}{2.5pt}}\\[0.8cm]
-    {\Huge \textbf{\color{s} [[MAIN_TITLE]]}}\\[0.5cm]
-    {\color{p}\rule{\linewidth}{2.5pt}}\\[1.5cm]
-    {\LARGE \textbf{\color{s} [[TITRE]]}}\\[1.2cm]
-    {\large \textbf{[[LBL_STRUCT]]} [[NOM]] \quad | \quad \textbf{[[LBL_LOC]]} [[LIEU]]}\\[0.4cm]
-    {\large \textbf{[[LBL_SEC]]} [[SEC]]}\\[2cm]
-    \begin{tcolorbox}[colback=bg,colframe=p,title=\textbf{[[LBL_REF]] [[NORME]]}]
-    [[SUB_REF]]
-    \end{tcolorbox}
-    \vfill
-    {\large \today}
-\end{titlepage}
+[[COVER_BLOCK]]
 
 \tableofcontents
 \vspace{0.5cm}
 
 \section{\color{s} [[SEC1]]}
-\begin{tcolorbox}[colback=bg,colframe=s]
+\begin{tcolorbox}[colback=bg,colframe=s,arc=[[BOX_ARC]]]
 \begin{itemize}
     \item \textbf{[[K_INV]]} [[INV]] [[DEV]] \quad | \quad \textbf{[[K_VAN]]} [[VAN]] [[DEV]]
-    \item \textbf{TRI / IRR :} [[TRI]] \% \quad | \quad \textbf{[[K_DSCR]]} [[DSCR]]x \quad | \quad \textbf{[[K_MC]]} [[PROBA]] \%
+    \item \textbf{TRI / IRR :} [[TRI]] \% \quad | \quad \textbf{[[K_DSCR]]} [[DSCR]]x \quad | \quad \textbf{[[K_MC]]} [[PROBA]] \% \quad | \quad \textbf{CVaR (95\%) :} [[CVAR]] [[DEV]]
 \end{itemize}
+\end{tcolorbox}
+\vspace{0.2cm}
+\begin{tcolorbox}[colback=white,colframe=p,title=\textbf{Optimisation Stochastique Sous Contraintes (Solveur Quantitatif)},arc=[[BOX_ARC]]]
+[[OPT_MSG]]
 \end{tcolorbox}
 \vspace{0.3cm}
 [[T1]]
