@@ -6,9 +6,67 @@ from PIL import Image, ImageDraw, ImageFilter
 from moteur import compute_model, build_all, fmt
 
 st.set_page_config(page_title="MatrixPlan Express | Studio Quantitatif", page_icon="🏛️", layout="wide")
+# --- OPTIMISATION MOBILE & CONTRASTE INSTITUTIONNEL ---
+st.markdown("""
+<style>
+    /* Force un contraste net sur tous les écrans (anti-texte gris pâle sur mobile) */
+    html, body, [class*="css"], .stApp, p, span, label, div {
+        color: #0F172A !important;
+    }
+    [data-testid="stMetricLabel"] p, [data-testid="stWidgetLabel"] p {
+        color: #1E293B !important;
+        font-weight: 600 !important;
+        font-size: 0.95rem !important;
+    }
+    [data-testid="stMetricValue"] div {
+        color: #0369A1 !important;
+        font-weight: 800 !important;
+    }
+    /* Rend le bouton d'ouverture du menu latéral ultra-visible sur mobile */
+    [data-testid="collapsedControl"] {
+        background-color: #0F172A !important;
+        color: #FFFFFF !important;
+        border-radius: 0 10px 10px 0 !important;
+        padding: 8px 14px !important;
+        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.25) !important;
+        top: 12px !important;
+    }
+    [data-testid="collapsedControl"] svg {
+        fill: #FFFFFF !important;
+        color: #FFFFFF !important;
+        width: 22px !important;
+        height: 22px !important;
+    }
+    /* Boutons larges et tactiles sur mobile */
+    .stButton > button, .stDownloadButton > button {
+        width: 100% !important;
+        min-height: 48px !important;
+        font-weight: 700 !important;
+        border-radius: 10px !important;
+        background-color: #0F172A !important;
+        color: #FFFFFF !important;
+        border: none !important;
+    }
+    .stButton > button p, .stDownloadButton > button p {
+        color: #FFFFFF !important;
+    }
+    /* Responsive mobile pour les graphiques et cartes */
+    @media (max-width: 768px) {
+        .block-container {
+            padding-top: 3.2rem !important;
+            padding-left: 0.9rem !important;
+            padding-right: 0.9rem !important;
+        }
+        h1 { font-size: 1.55rem !important; line-height: 1.25 !important; }
+        h2 { font-size: 1.25rem !important; }
+    }
+</style>
+""", unsafe_allow_html=True)
+st.info("📱 **Sur mobile ?** Appuyez sur le bouton noir **« > »** tout en haut à gauche de votre écran pour ouvrir le menu et générer votre **Dossier Bancaire PDF**, votre **Pitch Deck** et votre **Modèle Excel**.")
+
 
 st.html("""<style>
-#MainMenu, footer, header {visibility: hidden;}
+#MainMenu, footer, {visibility: hidden;}
 .stApp {background-color: #F8FAFC; color: #0F172A; font-family: 'Inter', sans-serif;}
 section[data-testid="stSidebar"] {background-color: #FFFFFF; border-right: 1px solid #E2E8F0;}
 .top-bar {display:flex; justify-content:space-between; align-items:center; padding:16px 26px; background:#FFFFFF; border:1px solid #E2E8F0; border-radius:16px; box-shadow:0 4px 12px rgba(15,23,42,0.04); margin-bottom:20px;}
