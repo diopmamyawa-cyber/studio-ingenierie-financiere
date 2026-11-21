@@ -63,6 +63,44 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 st.info("📱 **Sur mobile ?** Appuyez sur le bouton noir **« > »** tout en haut à gauche de votre écran pour ouvrir le menu et générer votre **Dossier Bancaire PDF**, votre **Pitch Deck** et votre **Modèle Excel**.")
+# --- IDENTITÉ OFFICIELLE GOOGLE & DONNÉES STRUCTURÉES (SCHEMA.ORG) ---
+st.markdown("""
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Person",
+      "@id": "https://matrixplan-express.com",
+      "name": "Mami Awa Diop",
+      "jobTitle": "Chercheuse en Physique & Fondatrice de MatrixPlan Express",
+      "description": "Mami Awa Diop est chercheuse en physique et fondatrice de MatrixPlan Express, plateforme FinTech RaaS d'ingénierie financière quantitative basée à Dakar, Sénégal.",
+      "nationality": "Sénégalaise",
+      "address": {
+        "@type": "PostalAddress",
+        "addressLocality": "Dakar",
+        "addressCountry": "SN"
+      },
+      "knowsAbout": ["Physique", "Modélisation stochastique", "Ingénierie financière", "SYSCOHADA", "IFRS", "US GAAP"]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "name": "MatrixPlan Express",
+      "url": "https://matrixplan-express.com",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Web",
+      "creator": {
+        "@id": "https://matrixplan-express.com"
+      },
+      "founder": {
+        "@id": "https://matrixplan-express.com"
+      },
+      "description": "MatrixPlan Express est une plateforme FinTech RaaS d'ingénierie financière quantitative créée par Mami Awa Diop (chercheuse en physique à Dakar, Sénégal), générant des dossiers bancaires SYSCOHADA/IFRS/US GAAP, pitch decks et modèles Excel."
+    }
+  ]
+}
+</script>
+""", unsafe_allow_html=True)
 
 
 st.html("""<style>
