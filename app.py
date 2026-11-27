@@ -230,7 +230,21 @@ elif "4." in menu:
                 st.error("❌ Erreur lors de la génération.")
 
     if st.session_state.get("ok"):
-        st.html('<div class="pay-card"><h3 style="color:#FFFFFF !important;">🔓 Débloquer vos 3 Livrables Officiels</h3><p style="color:#E2E8F0;">Réglez en ligne (<b>Wave, Orange Money, Free Money ou Visa/Mastercard</b>) pour recevoir votre <b>Code Unique 24h/24</b>, ou réglez <b>15 000 F CFA</b> au <b>78 463 35 93</b>.</p><a href="https://mychariow.co" target="_blank" style="display:inline-block;background:#3B82F6;color:#FFFFFF;padding:12px 24px;border-radius:10px;font-weight:700;text-decoration:none;margin-top:8px;">💳 ACHETER MON CODE D\'ACCÈS (15 000 F CFA / ~24 €)</a></div>')
+    with st.expander("💳 Comment obtenir votre Code Unique en 1 minute (15 000 F CFA / 24 €)", expanded=True):
+            st.markdown("""
+            **Étape 1 — Réglez 15 000 F CFA (ou 24 €) :**
+            * 📱 **Wave / Orange Money (Sénégal & UEMOA) :** `+221 78 463 35 93` *(Mami Awa Diop)*
+            * 🌍 **Carte Bancaire / International :** *Lien PayDunya / Stripe (ou contact direct)*
+
+            **Étape 2 — Recevez votre Code Unique instantanément :**
+            Cliquez sur le bouton vert ci-dessous pour envoyer votre confirmation sur WhatsApp et recevoir votre code personnel dans la minute :
+            """)
+            st.link_button(
+                "📲 RECEVOIR MON CODE SUR WHATSAPP (APRÈS PAIEMENT)",
+                "https://wa.me.",
+                use_container_width=True
+            )
+
         code = st.text_input("Entrez votre Code Unique :", type="password")
         if code in st.session_state["codes"]:
             b1, b2, b3 = st.columns(3)
