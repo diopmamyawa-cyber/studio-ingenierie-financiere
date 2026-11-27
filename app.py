@@ -228,7 +228,6 @@ elif "4." in menu:
                     st.image(protect_img(im, i), use_container_width=True)
             else:
                 st.error("❌ Erreur lors de la génération.")
-                st.exception(e)
 
     if st.session_state.get("ok"):
         st.html('<div class="pay-card"><h3 style="color:#FFFFFF !important;">🔓 Débloquer vos 3 Livrables Officiels</h3><p style="color:#E2E8F0;">Réglez en ligne (<b>Wave, Orange Money, Free Money ou Visa/Mastercard</b>) pour recevoir votre <b>Code Unique 24h/24</b>, ou réglez <b>15 000 F CFA</b> au <b>78 463 35 93</b>.</p><a href="https://mychariow.co" target="_blank" style="display:inline-block;background:#3B82F6;color:#FFFFFF;padding:12px 24px;border-radius:10px;font-weight:700;text-decoration:none;margin-top:8px;">💳 ACHETER MON CODE D\'ACCÈS (15 000 F CFA / ~24 €)</a></div>')
