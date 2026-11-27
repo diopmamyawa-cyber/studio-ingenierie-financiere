@@ -2,7 +2,7 @@
 CODES_AUTO = {
     f"MP-{1042 + i * 173}" for i in range(50)
 }
-CODES_AUTO.add("DAKAR2026")
+CODES_AUTO.add("022002")
 
 LABELS = {
     "Français": {
