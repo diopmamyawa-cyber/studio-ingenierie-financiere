@@ -5,7 +5,7 @@ from pdf2image import convert_from_path
 from PIL import Image, ImageDraw, ImageFilter
 from moteur import compute_model, build_all, fmt
 
-st.set_page_config(page_title="MatrixPlan Express | Studio Quantitatif", page_icon="🏛️", layout="wide")
+st.set_page_config(page_title="MatrixPlan Express — Ingénierie Financière & Business Plan SYSCOHADA | Mami Awa Diop", page_icon="🏛️", layout="wide")
 # --- OPTIMISATION MOBILE & CONTRASTE INSTITUTIONNEL ---
 st.markdown("""
 <style>
