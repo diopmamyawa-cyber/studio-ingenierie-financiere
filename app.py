@@ -230,7 +230,7 @@ elif "4." in menu:
                 st.error("❌ Erreur lors de la génération.")
 
     if st.session_state.get("ok"):
-    with st.expander("💳 Comment obtenir votre Code Unique en 1 minute (15 000 F CFA / 24 €)", expanded=True):
+        with st.expander("💳 Comment obtenir votre Code Unique en 1 minute (15 000 F CFA / 24 €)", expanded=True):
             st.markdown("""
             **Étape 1 — Réglez 15 000 F CFA (ou 24 €) :**
             * 📱 **Wave / Orange Money (Sénégal & UEMOA) :** `+221 78 463 35 93` *(Mami Awa Diop)*
