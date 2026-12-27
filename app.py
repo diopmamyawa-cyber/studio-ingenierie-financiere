@@ -262,7 +262,7 @@ elif "4." in menu:
             else:
                 st.error("❌ Erreur lors de la génération.")
 
-      if st.session_state.get("ok"):
+    if st.session_state.get("ok"):
         with st.expander("💳 Choisissez votre Pack & Obtenez votre Code Unique en 1 minute", expanded=True):
             p1, p2, p3 = st.columns(3)
             with p1:
