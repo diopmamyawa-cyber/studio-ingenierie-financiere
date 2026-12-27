@@ -284,8 +284,8 @@ elif "4." in menu:
 
 
 
-          code = st.text_input("Entrez votre Code Unique :", type="password")
-        if code in st.session_state["codes"]:
+    code = st.text_input("Entrez votre Code Unique :", type="password")
+    if code in st.session_state["codes"]:
             b1, b2, b3 = st.columns(3)
             with open("document.pdf", "rb") as f:
                 b1.download_button("📄 1. Dossier Bancaire (PDF)", f.read(), f"BP_{st.session_state['nom'].replace(' ','_')}.pdf", "application/pdf")
