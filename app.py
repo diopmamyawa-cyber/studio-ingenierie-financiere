@@ -256,6 +256,56 @@ elif "4." in menu:
             if os.path.exists("modele_financier.xlsx"):
                 with open("modele_financier.xlsx", "rb") as f:
                     b3.download_button("📊 3. Modèle Excel (.xlsx)", f.read(), f"Modele_{st.session_state['nom'].replace(' ','_')}.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+            st.markdown("---")
+            st.subheader("🎓 Coach IA — Préparation Comité de Crédit & Banquier")
+            st.info("Posez vos questions pour maîtriser vos chiffres (VAN, TRI, DSCR, seuil de rentabilité) et vous entraîner aux questions difficiles du banquier.")
+
+            c_q1, c_q2, c_q3 = st.columns(3)
+            q_rapide = None
+            if c_q1.button("💡 Expliquer mes chiffres", use_container_width=True):
+                q_rapide = "Explique-moi simplement les chiffres clés de mon projet (VAN, TRI, DSCR, point mort) comme si je devais les présenter à mon banquier en 2 minutes."
+            if c_q2.button("🏦 Questions du banquier", use_container_width=True):
+                q_rapide = "Quelles sont les 5 questions pièges qu'un comité de crédit au Sénégal / UEMOA va me poser sur ce projet, et comment y répondre avec assurance ?"
+            if c_q3.button("⚠️ Points faibles à corriger", use_container_width=True):
+                q_rapide = "Analyse les risques de ce projet (BFR, trésorerie, saisonnalité, garantie) et dis-moi comment rassurer le banquier."
+
+            if "coach_messages" not in st.session_state:
+                st.session_state["coach_messages"] = []
+
+            for msg in st.session_state["coach_messages"]:
+                with st.chat_message(msg["role"]):
+                    st.markdown(msg["content"])
+
+            question_user = st.chat_input("Posez une question à votre Coach Financier IA sur votre projet...")
+            prompt_actif = q_rapide or question_user
+
+            if prompt_actif:
+                st.session_state["coach_messages"].append({"role": "user", "content": prompt_actif})
+                with st.chat_message("user"):
+                    st.markdown(prompt_actif)
+
+                with st.chat_message("assistant"):
+                    with st.spinner("Analyse de votre dossier par le Coach Financier IA..."):
+                        try:
+                            from google import genai
+                            client_ia = genai.Client(api_key=os.environ.get("GEMINI_API_KEY"))
+                            contexte_projet = (
+                                f"Tu es un expert senior en financement de PME et comités de crédit en Afrique francophone (zone SYSCOHADA / UEMOA). "
+                                f"Aide le porteur du projet '{st.session_state.get('titre', 'Projet')}' (Entreprise : {st.session_state.get('nom', 'Entreprise')}, "
+                                f"Secteur : {st.session_state.get('secteur', '')}, Financement sollicité : {st.session_state.get('financement', '')}, "
+                                f"Atouts : {st.session_state.get('atouts', '')}) à comprendre ses chiffres et convaincre son banquier. "
+                                f"Réponds de façon claire, concrète, bienveillante et chiffrée.\n\nQuestion du porteur : {prompt_actif}"
+                            )
+                            rep = client_ia.models.generate_content(
+                                model="gemini-2.5-flash",
+                                contents=contexte_projet
+                            )
+                            reponse_texte = rep.text
+                        except Exception as err_ia:
+                            reponse_texte = f"Le Coach IA est temporairement indisponible ({err_ia})."
+                        st.markdown(reponse_texte)
+                        st.session_state["coach_messages"].append({"role": "assistant", "content": reponse_texte})
+
         elif code:
             st.warning("⚠️ Code invalide.")
 
