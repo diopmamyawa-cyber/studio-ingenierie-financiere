@@ -335,7 +335,8 @@ elif "4." in menu:
                                 f"Réponds de façon claire, concrète, bienveillante et chiffrée.\n\nQuestion du porteur : {prompt_actif}"
                             )
                             rep = client_ia.models.generate_content(
-                                model="gemini-2.5-flash",
+                                model="gemini-3.5-flash-lite",
+
                                 contents=contexte_projet
                             )
                             reponse_texte = rep.text
