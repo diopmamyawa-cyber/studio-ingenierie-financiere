@@ -9,20 +9,52 @@ st.set_page_config(page_title="MatrixPlan Express — Ingénierie Financière & 
 # --- OPTIMISATION MOBILE & CONTRASTE INSTITUTIONNEL ---
 st.markdown("""
 <style>
-    /* Force un contraste net sur tous les écrans (anti-texte gris pâle sur mobile) */
-    html, body, [class*="css"], .stApp, p, span, label, div {
+    @import url('https://googleapis.com');
+    html, body, [class*="css"], .stApp {
+        font-family: 'Inter', sans-serif !important;
+        background-color: #F8FAFC !important;
         color: #0F172A !important;
     }
+    p, span, label, div {
+        color: #0F172A !important;
+    }
+    /* Cartes métriques modernes */
+    [data-testid="stMetric"] {
+        background-color: #FFFFFF !important;
+        border: 1px solid #E2E8F0 !important;
+        border-radius: 12px !important;
+        padding: 14px 16px !important;
+        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04) !important;
+    }
     [data-testid="stMetricLabel"] p, [data-testid="stWidgetLabel"] p {
-        color: #1E293B !important;
+        color: #475569 !important;
         font-weight: 600 !important;
-        font-size: 0.95rem !important;
+        font-size: 0.9rem !important;
     }
     [data-testid="stMetricValue"] div {
         color: #0369A1 !important;
         font-weight: 800 !important;
     }
-    /* Rend le bouton d'ouverture du menu latéral ultra-visible sur mobile */
+    /* Boutons institutionnels modernes */
+    .stButton > button, .stDownloadButton > button {
+        width: 100% !important;
+        min-height: 48px !important;
+        font-weight: 700 !important;
+        border-radius: 10px !important;
+        background: linear-gradient(135deg, #0F172A 0%, #0369A1 100%) !important;
+        color: #FFFFFF !important;
+        border: none !important;
+        box-shadow: 0 4px 10px rgba(3, 105, 161, 0.2) !important;
+        transition: all 0.2s ease !important;
+    }
+    .stButton > button:hover, .stDownloadButton > button:hover {
+        transform: translateY(-1px) !important;
+        box-shadow: 0 6px 14px rgba(3, 105, 161, 0.3) !important;
+    }
+    .stButton > button p, .stDownloadButton > button p {
+        color: #FFFFFF !important;
+    }
+    /* Bouton menu mobile */
     [data-testid="collapsedControl"] {
         background-color: #0F172A !important;
         color: #FFFFFF !important;
@@ -37,20 +69,20 @@ st.markdown("""
         width: 22px !important;
         height: 22px !important;
     }
-    /* Boutons larges et tactiles sur mobile */
-    .stButton > button, .stDownloadButton > button {
-        width: 100% !important;
-        min-height: 48px !important;
-        font-weight: 700 !important;
-        border-radius: 10px !important;
-        background-color: #0F172A !important;
-        color: #FFFFFF !important;
-        border: none !important;
+    /* Grille tarifaire 3 niveaux */
+    .pack-card {
+        background: #FFFFFF;
+        border: 1.5px solid #CBD5E1;
+        border-radius: 14px;
+        padding: 18px;
+        text-align: center;
+        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+        height: 100%;
     }
-    .stButton > button p, .stDownloadButton > button p {
-        color: #FFFFFF !important;
+    .pack-featured {
+        border: 2.5px solid #0369A1;
+        background: linear-gradient(180deg, #F0F9FF 0%, #FFFFFF 100%);
     }
-    /* Responsive mobile pour les graphiques et cartes */
     @media (max-width: 768px) {
         .block-container {
             padding-top: 3.2rem !important;
@@ -61,6 +93,8 @@ st.markdown("""
         h2 { font-size: 1.25rem !important; }
     }
 </style>
+""", unsafe_allow_html=True)
+
 """, unsafe_allow_html=True)
 st.info("📱 **Sur mobile ?** Appuyez sur le bouton noir **« > »** tout en haut à gauche de votre écran pour ouvrir le menu et générer votre **Dossier Bancaire PDF**, votre **Pitch Deck** et votre **Modèle Excel**.")
 # --- IDENTITÉ OFFICIELLE GOOGLE & DONNÉES STRUCTURÉES (SCHEMA.ORG) ---
@@ -229,21 +263,26 @@ elif "4." in menu:
             else:
                 st.error("❌ Erreur lors de la génération.")
 
-    if st.session_state.get("ok"):
-        with st.expander("💳 Comment obtenir votre Code Unique en 1 minute (15 000 F CFA / 24 €)", expanded=True):
-            st.markdown("""
-            **Étape 1 — Réglez 15 000 F CFA (ou 24 €) :**
-            * 📱 **Wave / Orange Money (Sénégal & UEMOA) :** `+221 78 463 35 93` *(Mami Awa Diop)*
-            * 🌍 **Carte Bancaire / International :** *Lien PayDunya / Stripe (ou contact direct)*
+       if st.session_state.get("ok"):
+        with st.expander("💳 Choisissez votre Pack & Obtenez votre Code Unique en 1 minute", expanded=True):
+            p1, p2, p3 = st.columns(3)
+            with p1:
+                st.markdown("""<div class="pack-card"><h4>🌱 Pack Essentiel</h4><h3 style="color:#0369A1 !important;">15 000 F CFA</h3><p style="font-size:0.88rem;">Diagnostic financier + Simulateur VAN/TRI/DSCR + Synthèse projet</p></div>""", unsafe_allow_html=True)
+            with p2:
+                st.markdown("""<div class="pack-card pack-featured"><span style="background:#0369A1;color:#FFF !important;padding:2px 10px;border-radius:20px;font-size:0.75rem;font-weight:700;">⭐ RECOMMANDÉ BANQUE</span><h4>🏦 Pack Financement</h4><h3 style="color:#0369A1 !important;">35 000 F CFA</h3><p style="font-size:0.88rem;">Dossier Bancaire PDF 25 rubriques + Excel SYSCOHADA/IFRS + Pitch Deck 10 slides</p></div>""", unsafe_allow_html=True)
+            with p3:
+                st.markdown("""<div class="pack-card"><h4>👑 Pack Premium</h4><h3 style="color:#0369A1 !important;">75 000 F CFA</h3><p style="font-size:0.88rem;">Pack Financement complet + Coach IA Comité de Crédit + Adaptation DER/FONGIP</p></div>""", unsafe_allow_html=True)
 
-            **Étape 2 — Recevez votre Code Unique instantanément :**
-            Cliquez sur le bouton vert ci-dessous pour envoyer votre confirmation sur WhatsApp et recevoir votre code personnel dans la minute :
+            st.markdown("""
+            **Étape 1 — Réglez le montant de votre pack par Wave ou Orange Money :** `+221 78 463 35 93` *(Mami Awa Diop)*  
+            **Étape 2 — Cliquez sur le bouton ci-dessous pour envoyer votre confirmation sur WhatsApp et recevoir votre Code Unique :**
             """)
             st.link_button(
-                "📲 RECEVOIR MON CODE SUR WHATSAPP (APRÈS PAIEMENT)",
-                "https://wa.me/221784633593",
+                "📲 RECEVOIR MON CODE SUR WHATSAPP (+221 78 463 35 93)",
+                "https://wa.me",
                 use_container_width=True
             )
+
 
         code = st.text_input("Entrez votre Code Unique :", type="password")
         if code in st.session_state["codes"]:
