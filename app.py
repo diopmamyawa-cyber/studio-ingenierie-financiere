@@ -279,7 +279,7 @@ elif "4." in menu:
             """)
             st.link_button(
                 "📲 RECEVOIR MON CODE SUR WHATSAPP (+221 78 463 35 93)",
-                "https://wa.me",
+                "https://wa.me/221784633593",
                 use_container_width=True
             )
 
