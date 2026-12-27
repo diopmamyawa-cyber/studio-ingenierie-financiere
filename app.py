@@ -262,25 +262,26 @@ elif "4." in menu:
             else:
                 st.error("❌ Erreur lors de la génération.")
 
-       if st.session_state.get("ok"):
-        with st.expander("💳 Choisissez votre Pack & Obtenez votre Code Unique en 1 minute", expanded=True):
-            p1, p2, p3 = st.columns(3)
-            with p1:
-                st.markdown("""<div class="pack-card"><h4>🌱 Pack Essentiel</h4><h3 style="color:#0369A1 !important;">15 000 F CFA</h3><p style="font-size:0.88rem;">Diagnostic financier + Simulateur VAN/TRI/DSCR + Synthèse projet</p></div>""", unsafe_allow_html=True)
-            with p2:
-                st.markdown("""<div class="pack-card pack-featured"><span style="background:#0369A1;color:#FFF !important;padding:2px 10px;border-radius:20px;font-size:0.75rem;font-weight:700;">⭐ RECOMMANDÉ BANQUE</span><h4>🏦 Pack Financement</h4><h3 style="color:#0369A1 !important;">35 000 F CFA</h3><p style="font-size:0.88rem;">Dossier Bancaire PDF 25 rubriques + Excel SYSCOHADA/IFRS + Pitch Deck 10 slides</p></div>""", unsafe_allow_html=True)
-            with p3:
-                st.markdown("""<div class="pack-card"><h4>👑 Pack Premium</h4><h3 style="color:#0369A1 !important;">75 000 F CFA</h3><p style="font-size:0.88rem;">Pack Financement complet + Coach IA Comité de Crédit + Adaptation DER/FONGIP</p></div>""", unsafe_allow_html=True)
+         if st.session_state.get("ok"):
+            with st.expander("💳 Choisissez votre Pack & Obtenez votre Code Unique en 1 minute", expanded=True):
+                p1, p2, p3 = st.columns(3)
+                with p1:
+                    st.markdown("""<div class="pack-card"><h4>🌱 Pack Essentiel</h4><h3 style="color:#0369A1 !important;">15 000 F CFA</h3><p style="font-size:0.88rem;">Diagnostic financier + Simulateur VAN/TRI/DSCR + Synthèse projet</p></div>""", unsafe_allow_html=True)
+                with p2:
+                    st.markdown("""<div class="pack-card pack-featured"><span style="background:#0369A1;color:#FFF !important;padding:2px 10px;border-radius:20px;font-size:0.75rem;font-weight:700;">⭐ RECOMMANDÉ BANQUE</span><h4>🏦 Pack Financement</h4><h3 style="color:#0369A1 !important;">35 000 F CFA</h3><p style="font-size:0.88rem;">Dossier Bancaire PDF 25 rubriques + Excel SYSCOHADA/IFRS + Pitch Deck 10 slides</p></div>""", unsafe_allow_html=True)
+                with p3:
+                    st.markdown("""<div class="pack-card"><h4>👑 Pack Premium</h4><h3 style="color:#0369A1 !important;">75 000 F CFA</h3><p style="font-size:0.88rem;">Pack Financement complet + Coach IA Comité de Crédit + Adaptation DER/FONGIP</p></div>""", unsafe_allow_html=True)
+    
+                st.markdown("""
+                **Étape 1 — Réglez le montant de votre pack par Wave ou Orange Money :** `+221 78 463 35 93` *(Mami Awa Diop)*  
+                **Étape 2 — Cliquez sur le bouton ci-dessous pour envoyer votre confirmation sur WhatsApp et recevoir votre Code Unique :**
+                """)
+                st.link_button(
+                    "📲 RECEVOIR MON CODE SUR WHATSAPP (+221 78 463 35 93)",
+                    "https://wa.me/221784633593",
+                    use_container_width=True
+                )
 
-            st.markdown("""
-            **Étape 1 — Réglez le montant de votre pack par Wave ou Orange Money :** `+221 78 463 35 93` *(Mami Awa Diop)*  
-            **Étape 2 — Cliquez sur le bouton ci-dessous pour envoyer votre confirmation sur WhatsApp et recevoir votre Code Unique :**
-            """)
-            st.link_button(
-                "📲 RECEVOIR MON CODE SUR WHATSAPP (+221 78 463 35 93)",
-                "https://wa.me/221784633593",
-                use_container_width=True
-            )
 
 
         code = st.text_input("Entrez votre Code Unique :", type="password")
