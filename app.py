@@ -95,7 +95,6 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-""", unsafe_allow_html=True)
 st.info("📱 **Sur mobile ?** Appuyez sur le bouton noir **« > »** tout en haut à gauche de votre écran pour ouvrir le menu et générer votre **Dossier Bancaire PDF**, votre **Pitch Deck** et votre **Modèle Excel**.")
 # --- IDENTITÉ OFFICIELLE GOOGLE & DONNÉES STRUCTURÉES (SCHEMA.ORG) ---
 st.markdown("""
