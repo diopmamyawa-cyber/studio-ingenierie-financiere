@@ -9,7 +9,7 @@ st.set_page_config(page_title="MatrixPlan Express — Ingénierie Financière & 
 # --- DESIGN « FINTECH LUXE » ---
 st.markdown("""
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap');
 #MainMenu, footer, header[data-testid="stHeader"], [data-testid="stToolbar"], [data-testid="stDecoration"],
 [data-testid="stSidebar"], [data-testid="collapsedControl"], [data-testid="stSidebarCollapsedControl"],
 [data-testid="stHeaderActionElements"] {display:none !important;}
@@ -28,15 +28,42 @@ h1,h2,h3,h4 {font-family:'Plus Jakarta Sans',sans-serif !important; color:#0B132
 .stTabs [role="tab"][aria-selected="true"] {background:#0B132B;}
 .stTabs [role="tab"][aria-selected="true"] p {color:#FFF;}
 .stTabs [data-baseweb="tab-highlight"], .stTabs [data-baseweb="tab-border"] {display:none;}
-.hero {background:#0B132B; border-radius:22px; padding:clamp(28px,5vw,60px); margin:10px 0 18px; border-bottom:4px solid #D97706;}
+.stApp, [data-testid="stMain"] {overflow-x:hidden;}
+.hero {margin:10px calc(50% - 50vw) 0; padding:clamp(40px,7vw,96px) max(20px, calc(50vw - 566px)) 40px; border-bottom:3px solid #D97706;
+ background:radial-gradient(620px 420px at 82% 12%, rgba(245,158,11,.22), transparent 70%), radial-gradient(700px 500px at 8% 95%, rgba(59,130,246,.22), transparent 70%), #0B132B;}
 .hero .badge {display:inline-block; border:1px solid #D97706; color:#F59E0B; border-radius:99px; padding:6px 14px; font-size:.8rem; font-weight:600;}
-.hero h1 {color:#FFF !important; font-size:clamp(1.75rem,4.4vw,3rem); line-height:1.14; max-width:780px; margin:20px 0 14px; padding:0;}
-.hero p {color:#CBD5E1; max-width:640px; font-size:1.05rem; line-height:1.65;}
-.acts {display:flex; flex-wrap:wrap; gap:12px; margin-top:24px;}
+.hero h1 {font-family:'Playfair Display',serif !important; color:#FFF !important; font-size:clamp(2rem,5vw,3.6rem); line-height:1.15; max-width:820px; margin:22px 0 16px; padding:0;}
+.hero p {color:#CBD5E1; max-width:640px; font-size:1.08rem; line-height:1.7;}
+.acts {display:flex; flex-wrap:wrap; gap:12px; margin-top:26px;}
 .btn {display:inline-block; text-align:center; padding:13px 22px; border-radius:10px; font-weight:700; text-decoration:none !important; border:1px solid #D97706;}
 .btn.or {background:#F59E0B; color:#0B132B !important;}
 .btn.ghost {color:#FFF !important; border-color:#475569;}
 .btn.line {color:#0B132B !important; border-color:#CBD5E1;}
+.stats {display:grid; grid-template-columns:repeat(4,1fr); margin-top:48px; border-radius:16px; background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.16); backdrop-filter:blur(14px);}
+.stats div {padding:18px 20px; color:#CBD5E1; font-size:.85rem;}
+.stats b {display:block; color:#F59E0B; font:700 1.6rem 'Playfair Display',serif;}
+.sec {margin:64px 0 18px; scroll-margin-top:20px;}
+.sec h2 {font-family:'Playfair Display',serif !important; font-size:clamp(1.5rem,3vw,2.2rem); margin:0 0 6px; padding:0;}
+.sec p, .note {color:#64748B; max-width:720px; line-height:1.6;}
+.note {font-size:.82rem;}
+.badges {display:flex; flex-wrap:wrap; gap:10px;}
+.badges span {background:#FFF; border:1px solid #E2E8F0; border-top:2px solid #D97706; border-radius:10px; padding:12px 18px; font-weight:700; font-size:.9rem;}
+.tableau {overflow-x:auto; border:1px solid #E2E8F0; border-radius:16px; background:#FFF;}
+.tableau table {width:100%; border-collapse:collapse; margin:0;}
+.tableau th, .tableau td {padding:14px 16px; border:0; border-bottom:1px solid #E2E8F0; text-align:left; font-size:.92rem;}
+.tableau thead th {background:#0B132B; color:#FFF;}
+.tableau td:last-child {background:#FFFBEB; font-weight:600;}
+.card ul {list-style:none; padding:0; margin:0;}
+.card li {margin:0 0 8px; padding:0; color:#334155; font-size:.9rem; line-height:1.5;}
+.checks li::before {content:"✓"; color:#059669; font-weight:800; margin-right:8px;}
+.best .checks li::before {color:#D97706;}
+.founder {background:#0B132B; border-radius:20px; padding:clamp(24px,4vw,44px); border-left:5px solid #D97706;}
+.founder h3 {color:#FFF !important; font-family:'Playfair Display',serif !important; font-size:1.7rem; margin:0; padding:0;}
+.founder p {color:#CBD5E1; line-height:1.7; max-width:780px;}
+.founder .role {color:#F59E0B; font-weight:600; margin:4px 0 14px;}
+.foot {margin-top:64px; background:#0B132B; border-radius:20px; padding:32px; display:grid; grid-template-columns:repeat(3,1fr); gap:24px;}
+.foot, .foot b, .foot a {color:#CBD5E1; font-size:.88rem; line-height:1.7;}
+.foot b {display:block; color:#F59E0B;}
 .grid {display:grid; grid-template-columns:repeat(3,1fr); gap:18px; margin:10px 0 28px;}
 .card {background:#FFF; border:1px solid #E2E8F0; border-radius:16px; padding:22px; box-shadow:0 10px 30px rgba(11,19,43,.05); display:flex; flex-direction:column; gap:10px;}
 .card h3 {font-size:1.1rem; margin:0; padding:0;}
@@ -60,7 +87,9 @@ h1,h2,h3,h4 {font-family:'Plus Jakarta Sans',sans-serif !important; color:#0B132
 a:focus-visible, button:focus-visible {outline:3px solid #F59E0B; outline-offset:2px;}
 @media (max-width:768px) {
  .block-container, [data-testid="stMainBlockContainer"] {padding:.8rem .9rem 2rem;}
- .grid {grid-template-columns:1fr;}
+ .grid, .foot {grid-template-columns:1fr;}
+ .stats {grid-template-columns:repeat(2,1fr);}
+ .tableau th, .tableau td {padding:10px 8px; font-size:.78rem;}
  .stTabs [role="tab"] {flex-basis:45%;}
  .stTabs [role="tab"] p {font-size:.8rem; white-space:normal; text-align:center;}
  .acts .btn {width:100%;}
@@ -74,16 +103,17 @@ def bloc(code_html):
 
 def afficher_tarifs(avec_boutons=True):
     packs = [
-        ("Pack Essentiel", "15 000 F CFA", "Diagnostic financier + Simulateur VAN/TRI/DSCR + Synthèse projet", False),
-        ("Pack Financement", "35 000 F CFA", "Dossier Bancaire PDF 25 rubriques + Excel SYSCOHADA/IFRS + Pitch Deck 10 slides", True),
-        ("Pack Premium", "75 000 F CFA", "Pack Financement complet + Coach IA Comité de Crédit + Adaptation DER/FONGIP", False),
+        ("Pack Essentiel", "ESS", "15 000 F CFA", False, ["Synthèse et diagnostic financier téléchargeable", "Indicateurs VAN et DSCR", "Probabilité de survie (Monte Carlo)"]),
+        ("Pack Financement", "FIN", "35 000 F CFA", True, ["Synthèse et diagnostic financier", "Dossier Bancaire PDF 25 rubriques", "Pitch Deck 10 slides", "Modèle Excel dynamique"]),
+        ("Pack Premium", "PRE", "75 000 F CFA", False, ["Tout le Pack Financement", "Coach IA Comité de Crédit", "Adaptation DER/FONGIP sur demande"]),
     ]
     cartes = ""
-    for nom, prix, texte, phare in packs:
+    for nom, code, prix, phare, atouts in packs:
         tag = '<span class="tag">Recommandé pour la banque</span>' if phare else ""
+        liste = "".join(f"<li>{x}</li>" for x in atouts)
         classe_btn = "btn or" if phare else "btn line"
         bouton = f'<a class="{classe_btn}" href="https://wa.me/221784633593" target="_blank">Choisir sur WhatsApp</a>' if avec_boutons else ""
-        cartes += f'<div class="card {"best" if phare else ""}">{tag}<h3>{nom}</h3><div class="price">{prix}</div><p>{texte}</p>{bouton}</div>'
+        cartes += f'<div class="card {"best" if phare else ""}">{tag}<h3>{nom}</h3><div class="price">{prix}</div><p>Code d\'accès {code}-</p><ul class="checks">{liste}</ul>{bouton}</div>'
     bloc(f'<div class="grid">{cartes}</div>')
 
 # --- IDENTITÉ OFFICIELLE GOOGLE & DONNÉES STRUCTURÉES (SCHEMA.ORG) ---
@@ -229,16 +259,39 @@ if "nom" not in st.session_state:
 tab_home, tab_param, tab_simu, tab_dossier = st.tabs(["Accueil & Présentation", "1. Paramètres du Projet", "2. Simulateur & Risques", "3. Dossier Bancaire & Coach IA"])
 
 with tab_home:
+    # 1. Hero
     bloc("""
     <div class="hero"><span class="badge">Studio d'Ingénierie Financière • SYSCOHADA & IFRS</span>
-    <h1>Présentez à votre banquier un projet solide, chiffré et prêt à défendre.</h1>
-    <p>Décrivez votre activité, testez sa résistance aux imprévus, puis générez en quelques instants votre dossier bancaire, votre pitch deck et votre modèle Excel.</p>
-    <div class="acts"><a class="btn or" href="#simuler" target="_self">Tester mon investissement</a><a class="btn ghost" href="#tarifs" target="_self">Voir les tarifs</a></div></div>
+    <h1>Votre projet mérite un dossier à la hauteur de votre ambition.</h1>
+    <p>Chiffrez votre activité, éprouvez-la face aux imprévus et présentez-vous devant votre banquier avec des documents structurés et des réponses préparées.</p>
+    <div class="acts"><a class="btn or" href="#simuler" target="_self">Tester mon investissement</a><a class="btn ghost" href="#tarifs" target="_self">Voir les tarifs</a></div>
+    <div class="stats"><div><b>25</b>Rubriques bancaires</div><div><b>3 normes</b>SYSCOHADA, IFRS, US GAAP</div><div><b>1 000</b>Scénarios Monte Carlo</div><div><b>Coach IA</b>Comité de crédit (Premium)</div></div></div>
+    """)
+
+    # 2. Institutions cibles
+    bloc("""
+    <div class="sec"><h2>Pensé pour vos interlocuteurs financiers</h2><p>Un même socle chiffré pour préparer vos demandes de financement.</p></div>
+    <div class="badges"><span>Banques commerciales UEMOA</span><span>SFD et microfinances</span><span>DER/FJ</span><span>FONGIP</span><span>ADEPME</span><span>Investisseurs privés</span></div>
+    <p class="note">MatrixPlan Express n'est ni partenaire ni agréé par ces organismes. Vérifiez auprès de chacun la liste des pièces exigées.</p>
+    """)
+
+    # 3. Comparatif
+    lignes = "".join(f"<tr><th>{c}</th><td>{x}</td><td>{y}</td></tr>" for c, x, y in [
+        ("Délai", "Environ 3 semaines", "Environ 60 secondes après saisie"),
+        ("Coût", "Environ 300 000 F CFA", "15 000 à 75 000 F CFA"),
+        ("Maîtrise des chiffres", "Un PDF reçu, à déchiffrer seul", "Simulateur, et Coach IA en Premium"),
+        ("Rigueur quantitative", "Variable selon le prestataire", "VAN, DSCR, Monte Carlo et sensibilité"),
+    ])
+    bloc(f'<div class="sec"><h2>Avant, après</h2><p>Ce qui change par rapport à un cabinet classique.</p></div><div class="tableau"><table><thead><tr><th>Critère</th><th>Cabinet classique</th><th>MatrixPlan Express</th></tr></thead><tbody>{lignes}</tbody></table></div><p class="note">Ordres de grandeur indicatifs : les délais et honoraires varient selon les cabinets et les projets.</p>')
+
+    # 4. Livrables, simulateur et 25 rubriques
+    bloc("""
+    <div class="sec" id="simuler"><h2>Vos trois livrables</h2><p>Voyez ce que vous obtenez, puis testez un montant d'investissement.</p></div>
     <div class="grid">
-    <div class="card"><div class="mock pdf"></div><h3>Dossier Bancaire PDF</h3><p>25 rubriques structurées selon SYSCOHADA, IFRS ou US GAAP, avec indicateurs clés et graphiques d'audit.</p></div>
+    <div class="card"><div class="mock pdf"></div><h3>Dossier Bancaire PDF</h3><p>25 rubriques, de la synthèse exécutive à la conclusion pour le comité de crédit.</p></div>
     <div class="card"><div class="mock deck"></div><h3>Pitch Deck 10 slides</h3><p>Problème, solution, marché TAM/SAM/SOM et feuille de route pour vos investisseurs.</p></div>
     <div class="card"><div class="mock xls"></div><h3>Modèle Excel dynamique</h3><p>Tableaux financiers sur 3 ans avec formules automatiques pour les analystes.</p></div>
-    </div><div id="simuler"></div>
+    </div>
     """)
     st.markdown("### ⚡ Aperçu Instantané : Simulez votre Projet en 1 Clic")
     demo_inv = st.slider("Montant de l'investissement envisagé :", min_value=2000000, max_value=250000000, value=25000000, step=1000000, format="%d")
@@ -249,25 +302,62 @@ with tab_home:
     k2.metric("VAN Actualisée (10%)", fmt(demo_fin["van"]))
     k3.metric("Couverture Dette (DSCR)", f"{demo_fin['dscr']:.2f}x")
     k4.metric("Survie Stochastique", f"{demo_fin['proba']:.1f} %")
-    st.subheader("Comment ça marche en 3 étapes")
+
+    rubriques = {
+        "Stratégie & Marché": ["Page de garde et promoteur", "Synthèse exécutive et thèse d'investissement", "Indicateurs clés du projet", "Étude de marché et positionnement", "Analyse PESTEL", "Matrice SWOT", "Offre et valeur ajoutée", "Politique tarifaire et marges"],
+        "Opérations & Cadre OHADA": ["Distribution et canaux B2B/B2C", "Calendrier de déploiement T1 à T4", "Cadre légal et réglementaire", "Référentiel comptable", "Plan de financement initial", "Besoin en fonds de roulement", "Apport propre et concours bancaire", "Signature de la direction et date"],
+        "Ingénierie Financière & Comité de Crédit": ["Compte de résultat sur 3 ans", "Marge brute et EBE", "Capacité d'autofinancement", "Amortissement de l'emprunt", "Trésorerie mensuelle cumulée", "Simulation Monte Carlo", "Analyse de sensibilité (tornade)", "Point mort", "Risques et conclusion pour le comité"],
+    }
+    colonnes = "".join(f'<div class="card"><h3>{t}</h3><ul class="checks">' + "".join(f"<li>{x}</li>" for x in l) + "</ul></div>" for t, l in rubriques.items())
+    bloc(f'<div class="sec"><h2>Les 25 rubriques couvertes</h2></div><div class="grid">{colonnes}</div>')
+
+    # 5. Coach IA
+    questions = "".join(f'<div class="card"><h3>{t}</h3><p>{d}</p></div>' for t, d in [
+        ("« Combien devez-vous vendre pour ne pas perdre d'argent ? »", "Apprenez à traduire votre point mort en unités à partir de vos prix et de vos coûts."),
+        ("« Qui finance le décalage entre vos achats et vos encaissements ? »", "Préparez votre BFR selon les délais de paiement de vos clients et fournisseurs locaux."),
+        ("« Pouvez-vous rembourser si les ventes baissent, et avec quelles garanties ? »", "Expliquez votre DSCR et les sûretés que vous pouvez proposer."),
+    ])
+    bloc(f'<div class="sec"><h2>Le Coach IA Comité de Crédit</h2><p>Entraînez-vous aux questions difficiles avant le rendez-vous. Inclus dans le Pack Premium, il reçoit les informations de votre projet et vos indicateurs calculés ; précisez-lui vos prix, coûts unitaires et délais pour aller plus loin.</p></div><div class="grid">{questions}</div>')
+
+    # 6. Méthode et tarifs
     bloc("""
+    <div class="sec"><h2>Comment ça marche en 3 étapes</h2></div>
     <div class="grid">
-    <div class="card step"><b>1</b><h3>Décrivez votre projet</h3><p>Entreprise, secteur, financement recherché, devise et référentiel comptable.</p></div>
-    <div class="card step"><b>2</b><h3>Testez les risques</h3><p>Faites varier ventes, coûts et taux bancaire pour voir ce que votre projet supporte.</p></div>
-    <div class="card step"><b>3</b><h3>Générez vos livrables</h3><p>Consultez l'aperçu protégé, réglez votre pack, puis téléchargez avec votre code.</p></div>
-    </div><div id="tarifs"></div>
+    <div class="card step"><b>1</b><h3>Décrivez votre projet</h3><p>Entreprise, secteur, financement recherché, devise et référentiel.</p></div>
+    <div class="card step"><b>2</b><h3>Testez les risques</h3><p>Faites varier ventes, coûts et taux bancaire.</p></div>
+    <div class="card step"><b>3</b><h3>Générez et débloquez</h3><p>Consultez l'aperçu protégé, réglez par Wave ou Orange Money au +221 78 463 35 93, puis saisissez votre code.</p></div>
+    </div>
+    <div class="sec" id="tarifs"><h2>Tarifs transparents</h2><p>Choisissez selon ce que vous devez présenter.</p></div>
     """)
-    st.subheader("Tarifs transparents")
     afficher_tarifs()
-    st.subheader("Questions fréquentes")
-    with st.expander("Puis-je voir mon dossier avant de payer ?"):
-        st.write("Oui. Après la génération, un aperçu protégé du dossier s'affiche à l'onglet 3.")
-    with st.expander("Comment régler et recevoir mon code ?"):
-        st.write("Payez par Wave ou Orange Money au +221 78 463 35 93 (Mami Awa Diop), puis envoyez votre confirmation sur WhatsApp pour recevoir votre code unique.")
-    with st.expander("Quels référentiels comptables sont proposés ?"):
-        st.write("SYSCOHADA Révisé, IFRS International et US GAAP.")
-    with st.expander("Le dossier garantit-il l'obtention du crédit ?"):
-        st.write("Non. Il vous aide à présenter et défendre votre projet ; la décision appartient à la banque.")
+
+    # 7. Fondatrice et méthodologie
+    bloc("""
+    <div class="sec"><h2>La rigueur scientifique derrière les chiffres</h2></div>
+    <div class="founder"><h3>Mami Awa Diop</h3><div class="role">Fondatrice, chercheuse en physique et ingénierie quantitative, Dakar</div>
+    <p>MatrixPlan Express applique à votre projet une démarche issue des sciences quantitatives : poser des hypothèses, les soumettre à des variations et mesurer la dispersion des résultats au lieu de s'en tenir à un seul chiffre.</p>
+    <p>L'actualisation des flux (VAN), la couverture de la dette (DSCR), la simulation Monte Carlo et l'analyse de sensibilité éclairent la décision. Ce sont des projections fondées sur des hypothèses, et non des garanties.</p></div>
+    """)
+
+    # 8. FAQ et pied de page
+    bloc('<div class="sec"><h2>Questions fréquentes</h2></div>')
+    for question, reponse in [
+        ("Puis-je voir mon dossier avant de payer ?", "Oui. Après la génération, un aperçu protégé du dossier s'affiche à l'onglet 3."),
+        ("Comment régler et recevoir mon code ?", "Payez par Wave ou Orange Money au +221 78 463 35 93 (Mami Awa Diop), puis envoyez votre confirmation sur WhatsApp. Vous recevez un code ESS-, FIN- ou PRE- selon votre pack."),
+        ("Quels référentiels comptables sont proposés ?", "SYSCOHADA Révisé, IFRS International et US GAAP."),
+        ("Le dossier garantit-il l'obtention du crédit ?", "Non. Il vous aide à présenter et à défendre votre projet ; la décision appartient au financeur."),
+        ("Que se passe-t-il si je recharge la page ?", "La saisie de la session est perdue. Ressaisissez votre projet et relancez la génération avant d'entrer votre code."),
+        ("Mes informations restent-elles confidentielles ?", "Vos fichiers sont créés dans un dossier temporaire propre à votre session. Avec le Coach IA, les informations du projet et vos questions sont transmises au service Gemini de Google."),
+    ]:
+        with st.expander(question):
+            st.write(reponse)
+    bloc("""
+    <div class="foot">
+    <div><b>MatrixPlan Express</b>Studio d'ingénierie financière<br>Dakar, Sénégal</div>
+    <div><b>Contact</b><a href="https://wa.me/221784633593" target="_blank">WhatsApp : +221 78 463 35 93</a><br>matrixplan-express.com</div>
+    <div><b>Confidentialité</b>Fichiers temporaires par session, nettoyés périodiquement. Le nom des clients payants et leur code sont consignés par l'administration. Le Coach IA utilise Google Gemini.</div>
+    </div>
+    """)
 
 with tab_param:
     st.subheader("⚙️ Configuration & Charte Graphique ")
