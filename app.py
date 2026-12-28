@@ -94,6 +94,66 @@ a:focus-visible, button:focus-visible {outline:3px solid #F59E0B; outline-offset
  .stTabs [role="tab"] p {font-size:.8rem; white-space:normal; text-align:center;}
  .acts .btn {width:100%;}
 }
+/* Prestige : Obsidienne, Ivoire et Or brossé */
+.stApp {background:#FAF9F6;}
+.block-container, [data-testid="stMainBlockContainer"] {padding-top:76px !important;}
+.top {position:fixed; inset:0 0 auto 0; z-index:999; height:64px; display:flex; align-items:center; justify-content:space-between; padding:0 max(16px, calc(50vw - 566px)); background:rgba(250,249,246,.78); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); border-bottom:1px solid rgba(15,23,42,.08);}
+.top .brand {display:flex; align-items:center; gap:10px; font-size:1.08rem;}
+.status {font-size:.74rem; font-weight:700; color:#92400E; border:1px solid rgba(217,119,6,.35); background:#FFF7E6; border-radius:99px; padding:6px 12px;}
+.stTabs [role="tablist"] {position:sticky; top:68px; z-index:90; border-radius:99px; background:rgba(255,255,255,.82); backdrop-filter:blur(16px);}
+.stTabs [role="tab"] {border-radius:99px; transition:all .3s cubic-bezier(.16,1,.3,1);}
+.stTabs [role="tab"]:hover {background:#FFF7E6;}
+.stTabs [role="tab"][aria-selected="true"] {background:#070D1F; box-shadow:inset 0 -2px 0 #F59E0B, 0 6px 22px rgba(245,158,11,.35);}
+.card, [data-testid="stMetric"] {border:1px solid rgba(15,23,42,.08); box-shadow:0 1px 2px rgba(11,19,43,.04), 0 20px 40px -15px rgba(11,19,43,.08);}
+.card {border-radius:20px; transition:transform .3s cubic-bezier(.16,1,.3,1), box-shadow .3s ease;}
+.card:hover {transform:translateY(-6px); box-shadow:0 30px 55px -18px rgba(11,19,43,.18);}
+.ic {width:46px; height:46px; padding:11px; border-radius:13px; background:#FFF7E6; color:#B45309;}
+.hero, .founder, .foot {background:radial-gradient(600px 400px at 85% 10%, rgba(245,158,11,.2), transparent 70%), #070D1F;}
+.hero {padding-top:clamp(40px,6vw,80px);}
+.cols {display:grid; grid-template-columns:3fr 2fr; gap:48px; align-items:center;}
+.hero h1 {font-size:clamp(2rem,4.2vw,3.3rem);}
+.hero h1 em {color:#F59E0B;}
+.hero .badge i {display:inline-block; width:7px; height:7px; border-radius:50%; background:#F59E0B; margin-right:8px; animation:pulse 2.4s infinite;}
+@keyframes pulse {50% {opacity:.3; box-shadow:0 0 12px 3px #F59E0B;}}
+.btn {position:relative; overflow:hidden; transition:transform .3s, box-shadow .3s;}
+.btn:hover {transform:translateY(-2px);}
+.btn.or {background:linear-gradient(135deg,#FBBF24,#D97706); box-shadow:0 8px 28px rgba(245,158,11,.35);}
+.btn.or::after {content:""; position:absolute; top:0; left:-70%; width:40%; height:100%; transform:skewX(-20deg); background:rgba(255,255,255,.55); transition:left .6s;}
+.btn.or:hover::after {left:130%;}
+.btn.ghost {background:rgba(255,255,255,.06); border-color:rgba(255,255,255,.25); backdrop-filter:blur(8px);}
+.stage {perspective:1200px; position:relative;}
+.stage::before {content:""; position:absolute; inset:18px -10px -14px 22px; border-radius:18px; background:rgba(255,255,255,.08); transform:rotate(4deg);}
+.doc {position:relative; background:#FFF; border-radius:18px; padding:20px; transform:rotateY(-9deg) rotateX(4deg); box-shadow:0 40px 70px -20px rgba(0,0,0,.6); transition:transform .5s cubic-bezier(.16,1,.3,1);}
+.doc:hover {transform:none;}
+.doc small {display:block; color:#64748B; font-size:.7rem;}
+.doc b {color:#0B132B;}
+.doc svg {width:100%; height:auto; display:block;}
+.duo {display:grid; grid-template-columns:1fr 1fr; gap:10px; align-items:center; text-align:center;}
+.mc {background:#ECFDF5; color:#047857; border-radius:10px; padding:12px 8px; font-weight:700; font-size:.82rem;}
+.line3 {display:grid; grid-template-columns:repeat(3,1fr); gap:18px; position:relative; margin-bottom:28px;}
+.line3::before {content:""; position:absolute; top:23px; left:16%; right:16%; height:2px; background:linear-gradient(90deg,#D97706,#F59E0B,#D97706);}
+.line3 div {text-align:center; position:relative;}
+.line3 b {display:inline-flex; width:48px; height:48px; border-radius:50%; align-items:center; justify-content:center; background:#070D1F; color:#F59E0B; box-shadow:0 0 0 6px #FAF9F6;}
+.line3 h3 {font-size:1.02rem; margin:12px 0 4px; padding:0;}
+.line3 p {color:#64748B; font-size:.9rem;}
+.checks li {display:flex; gap:9px;}
+.checks li::before, .best .checks li::before {content:""; flex:0 0 16px; height:16px; margin:2px 0 0; background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23059669' stroke-width='3'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center/contain no-repeat;}
+.card.best {border:2px solid transparent; background:linear-gradient(#FFF,#FFF) padding-box, linear-gradient(135deg,#FBBF24,#D97706,#92400E) border-box; transform:translateY(-12px);}
+.card.best:hover {transform:translateY(-18px);}
+.best .tag {align-self:stretch; text-align:center; text-transform:uppercase; letter-spacing:.06em; background:#D97706; color:#FFF;}
+.founder {display:grid; grid-template-columns:auto 1fr; gap:36px; align-items:start;}
+.mono {width:150px; height:180px; display:flex; align-items:center; justify-content:center; border:1px solid #D97706; border-radius:80px 80px 14px 14px; color:#F59E0B; font:600 2.5rem 'Playfair Display',serif;}
+.founder blockquote {margin:18px 0 0; padding:6px 0 6px 20px; border-left:2px solid #D97706; color:#FFF; font:600 1.2rem/1.6 'Playfair Display',serif;}
+.sec, .sec[id] {scroll-margin-top:140px;}
+@media (max-width:768px) {
+ .status {display:none;}
+ .stTabs [role="tablist"] {position:static; border-radius:18px;}
+ .cols, .founder, .line3 {grid-template-columns:1fr;}
+ .line3::before {display:none;}
+ .doc {transform:none;}
+ .card.best, .card.best:hover {transform:none;}
+}
+@media (prefers-reduced-motion:reduce) {* {animation:none !important; transition:none !important;}}
 </style>
 """, unsafe_allow_html=True)
 
@@ -109,7 +169,7 @@ def afficher_tarifs(avec_boutons=True):
     ]
     cartes = ""
     for nom, code, prix, phare, atouts in packs:
-        tag = '<span class="tag">Recommandé pour la banque</span>' if phare else ""
+        tag = '<span class="tag">Choix des entrepreneurs</span>' if phare else ""
         liste = "".join(f"<li>{x}</li>" for x in atouts)
         classe_btn = "btn or" if phare else "btn line"
         bouton = f'<a class="{classe_btn}" href="https://wa.me/221784633593" target="_blank">Choisir sur WhatsApp</a>' if avec_boutons else ""
@@ -251,7 +311,12 @@ def synthese_projet():
             f"<h1>{html.escape(etat['titre'])}</h1><h2>Synthèse et diagnostic financier</h2>"
             f"<table cellpadding='8'>{lignes}</table><p>{f['opt_msg']}</p></body></html>")
 
-bloc('<div class="nav"><div class="brand"><i></i>MatrixPlan Express</div><div class="normes">SYSCOHADA Révisé, IFRS et US GAAP</div></div>')
+bloc("""
+<div class="top"><div class="brand"><svg width="38" height="38" viewBox="0 0 40 40" fill="none" aria-label="MP">
+<path d="M20 1 37 10.5v19L20 39 3 29.5v-19Z" fill="#070D1F" stroke="#D97706" stroke-width="1.5"/>
+<path d="M9 27V14l5 7 5-7v13M23 27V14h4.5a4 4 0 0 1 0 8H23" stroke="#F59E0B" stroke-width="2" stroke-linejoin="round"/></svg>MatrixPlan Express</div>
+<div class="status">SYSCOHADA • IFRS • UEMOA</div></div>
+""")
 
 if "nom" not in st.session_state:
     st.session_state.update({"nom": "Groupe Atlantique Invest", "lieu": "Dakar, Sénégal", "titre": "Unité Industrielle & Logistique Intégrée", "sec": "Agro-industrie, Tech, Commerce, Transport, BTP", "desc": "Équipements modernes et contrats B2B sécurisés.", "inv": 15000000, "prof": "Réaliste", "lang": "Français", "dev": "F CFA (XOF - UEMOA)", "norme": "SYSCOHADA Révisé", "style": "2. Executive Moderne (Bandeau Latéral & Cartes)", "hex1": "#1D4ED8", "hex2": "#0F172A"})
@@ -261,10 +326,21 @@ tab_home, tab_param, tab_simu, tab_dossier = st.tabs(["Accueil & Présentation",
 with tab_home:
     # 1. Hero
     bloc("""
-    <div class="hero"><span class="badge">Studio d'Ingénierie Financière • SYSCOHADA & IFRS</span>
-    <h1>Votre projet mérite un dossier à la hauteur de votre ambition.</h1>
+    <div class="hero"><div class="cols"><div>
+    <span class="badge"><i></i>Studio d'Ingénierie Financière • SYSCOHADA & IFRS</span>
+    <h1>Votre projet mérite un dossier à la hauteur de <em>votre ambition.</em></h1>
     <p>Chiffrez votre activité, éprouvez-la face aux imprévus et présentez-vous devant votre banquier avec des documents structurés et des réponses préparées.</p>
-    <div class="acts"><a class="btn or" href="#simuler" target="_self">Tester mon investissement</a><a class="btn ghost" href="#tarifs" target="_self">Voir les tarifs</a></div>
+    <div class="acts"><a class="btn or" href="#simuler" target="_self">Tester mon investissement</a><a class="btn ghost" href="#tarifs" target="_self">Voir les tarifs</a></div></div>
+    <div class="stage"><div class="doc">
+    <small>MatrixPlan Express • Exemple illustratif</small><b>Dossier Bancaire : trésorerie prévisionnelle</b>
+    <svg viewBox="0 0 300 110"><path d="M0 30H300M0 60H300M0 90H300" stroke="#E2E8F0"/>
+    <path d="M4 96C40 90 60 98 92 78S150 70 180 52 245 42 296 10V110H4Z" fill="#FEF3C7"/>
+    <path d="M4 96C40 90 60 98 92 78S150 70 180 52 245 42 296 10" fill="none" stroke="#D97706" stroke-width="3"/><circle cx="296" cy="10" r="4" fill="#070D1F"/></svg>
+    <div class="duo"><div><svg viewBox="0 0 120 70"><path d="M10 62a50 50 0 0 1 100 0" fill="none" stroke="#E2E8F0" stroke-width="10"/>
+    <path d="M10 62a50 50 0 0 1 91-29" fill="none" stroke="#059669" stroke-width="10"/>
+    <text x="60" y="60" text-anchor="middle" font-size="18" font-weight="700" fill="#0B132B">2.51x</text></svg><small>DSCR</small></div>
+    <div class="mc">Validé Monte Carlo<br>96.4%</div></div>
+    </div></div></div>
     <div class="stats"><div><b>25</b>Rubriques bancaires</div><div><b>3 normes</b>SYSCOHADA, IFRS, US GAAP</div><div><b>1 000</b>Scénarios Monte Carlo</div><div><b>Coach IA</b>Comité de crédit (Premium)</div></div></div>
     """)
 
@@ -288,12 +364,12 @@ with tab_home:
     bloc("""
     <div class="sec" id="simuler"><h2>Vos trois livrables</h2><p>Voyez ce que vous obtenez, puis testez un montant d'investissement.</p></div>
     <div class="grid">
-    <div class="card"><div class="mock pdf"></div><h3>Dossier Bancaire PDF</h3><p>25 rubriques, de la synthèse exécutive à la conclusion pour le comité de crédit.</p></div>
-    <div class="card"><div class="mock deck"></div><h3>Pitch Deck 10 slides</h3><p>Problème, solution, marché TAM/SAM/SOM et feuille de route pour vos investisseurs.</p></div>
-    <div class="card"><div class="mock xls"></div><h3>Modèle Excel dynamique</h3><p>Tableaux financiers sur 3 ans avec formules automatiques pour les analystes.</p></div>
+    <div class="card"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></svg><h3>Dossier Bancaire PDF</h3><p>25 rubriques, de la synthèse exécutive à la conclusion pour le comité de crédit.</p></div>
+    <div class="card"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h20M4 3v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V3M8 21l4-5 4 5M9 11V9M12 11V7M15 11v-3"/></svg><h3>Pitch Deck 10 slides</h3><p>Problème, solution, marché TAM/SAM/SOM et feuille de route pour vos investisseurs.</p></div>
+    <div class="card"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 9v12M15 9v12"/></svg><h3>Modèle Excel dynamique</h3><p>Tableaux financiers sur 3 ans avec formules automatiques pour les analystes.</p></div>
     </div>
     """)
-    st.markdown("### ⚡ Aperçu Instantané : Simulez votre Projet en 1 Clic")
+    st.markdown("### Aperçu Instantané : Simulez votre Projet en 1 Clic")
     demo_inv = st.slider("Montant de l'investissement envisagé :", min_value=2000000, max_value=250000000, value=25000000, step=1000000, format="%d")
     demo_fin = compute_model(demo_inv, "Réaliste")
     ca_d, _, _ = demo_fin["ca"]
@@ -308,7 +384,8 @@ with tab_home:
         "Opérations & Cadre OHADA": ["Distribution et canaux B2B/B2C", "Calendrier de déploiement T1 à T4", "Cadre légal et réglementaire", "Référentiel comptable", "Plan de financement initial", "Besoin en fonds de roulement", "Apport propre et concours bancaire", "Signature de la direction et date"],
         "Ingénierie Financière & Comité de Crédit": ["Compte de résultat sur 3 ans", "Marge brute et EBE", "Capacité d'autofinancement", "Amortissement de l'emprunt", "Trésorerie mensuelle cumulée", "Simulation Monte Carlo", "Analyse de sensibilité (tornade)", "Point mort", "Risques et conclusion pour le comité"],
     }
-    colonnes = "".join(f'<div class="card"><h3>{t}</h3><ul class="checks">' + "".join(f"<li>{x}</li>" for x in l) + "</ul></div>" for t, l in rubriques.items())
+    icones = ['<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>', '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M5 7h14M5 7l-3 7a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0zM7 21h10"/></svg>', '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18M7 15l4-5 3 3 5-7"/></svg>']
+    colonnes = "".join(f'<div class="card">{ico}<h3>{t}</h3><ul class="checks">' + "".join(f"<li>{x}</li>" for x in l) + "</ul></div>" for ico, (t, l) in zip(icones, rubriques.items()))
     bloc(f'<div class="sec"><h2>Les 25 rubriques couvertes</h2></div><div class="grid">{colonnes}</div>')
 
     # 5. Coach IA
@@ -322,10 +399,10 @@ with tab_home:
     # 6. Méthode et tarifs
     bloc("""
     <div class="sec"><h2>Comment ça marche en 3 étapes</h2></div>
-    <div class="grid">
-    <div class="card step"><b>1</b><h3>Décrivez votre projet</h3><p>Entreprise, secteur, financement recherché, devise et référentiel.</p></div>
-    <div class="card step"><b>2</b><h3>Testez les risques</h3><p>Faites varier ventes, coûts et taux bancaire.</p></div>
-    <div class="card step"><b>3</b><h3>Générez et débloquez</h3><p>Consultez l'aperçu protégé, réglez par Wave ou Orange Money au +221 78 463 35 93, puis saisissez votre code.</p></div>
+    <div class="line3">
+    <div><b>1</b><h3>Paramétrage en 60 s</h3><p>Entreprise, secteur, financement, devise et référentiel.</p></div>
+    <div><b>2</b><h3>Calcul stochastique et LaTeX</h3><p>Testez les risques, puis générez votre dossier et son aperçu protégé.</p></div>
+    <div><b>3</b><h3>Soutenance avec le Coach IA</h3><p>Réglez par Wave ou Orange Money au +221 78 463 35 93, saisissez votre code, puis entraînez-vous (Pack Premium).</p></div>
     </div>
     <div class="sec" id="tarifs"><h2>Tarifs transparents</h2><p>Choisissez selon ce que vous devez présenter.</p></div>
     """)
@@ -334,9 +411,10 @@ with tab_home:
     # 7. Fondatrice et méthodologie
     bloc("""
     <div class="sec"><h2>La rigueur scientifique derrière les chiffres</h2></div>
-    <div class="founder"><h3>Mami Awa Diop</h3><div class="role">Fondatrice, chercheuse en physique et ingénierie quantitative, Dakar</div>
-    <p>MatrixPlan Express applique à votre projet une démarche issue des sciences quantitatives : poser des hypothèses, les soumettre à des variations et mesurer la dispersion des résultats au lieu de s'en tenir à un seul chiffre.</p>
-    <p>L'actualisation des flux (VAN), la couverture de la dette (DSCR), la simulation Monte Carlo et l'analyse de sensibilité éclairent la décision. Ce sont des projections fondées sur des hypothèses, et non des garanties.</p></div>
+    <div class="founder"><div class="mono">MAD</div><div><h3>Mami Awa Diop</h3><div class="role">Fondatrice • Chercheuse en Physique & Ingénierie Quantitative, Dakar</div>
+    <p>MatrixPlan Express applique à votre projet une démarche issue des sciences quantitatives : poser des hypothèses, les soumettre à des variations et mesurer la dispersion des résultats.</p>
+    <p>VAN, DSCR, simulation Monte Carlo et analyse de sensibilité éclairent la décision. Ce sont des projections fondées sur des hypothèses, et non des garanties.</p>
+    <blockquote>« Un chiffre seul rassure à tort. Un projet convainc quand il montre comment il se comporte lorsque les hypothèses bougent. »</blockquote></div></div>
     """)
 
     # 8. FAQ et pied de page
