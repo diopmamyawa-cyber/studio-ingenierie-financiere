@@ -1,6 +1,11 @@
 import streamlit as st, csv, os
 import glob, hashlib, hmac, html, secrets, shutil, tempfile, threading, time
 import plotly.graph_objects as go
+
+# --- LIENS DE PAIEMENT (Chariow : Wave / Orange Money / Carte) ---
+LIEN_PAY_ESS = os.environ.get("LIEN_PAY_ESS", "https://chariow.com")
+LIEN_PAY_FIN = os.environ.get("LIEN_PAY_FIN", "https://chariow.com")
+LIEN_PAY_PRE = os.environ.get("LIEN_PAY_PRE", "https://chariow.com")
 from pdf2image import convert_from_path
 from PIL import Image, ImageDraw, ImageFilter
 from moteur import compute_model, build_all, fmt
@@ -154,6 +159,8 @@ a:focus-visible, button:focus-visible {outline:3px solid #F59E0B; outline-offset
  .card.best, .card.best:hover {transform:none;}
 }
 @media (prefers-reduced-motion:reduce) {* {animation:none !important; transition:none !important;}}
+.st-key-exemple_hero button, .st-key-exemple_livrables button {background:linear-gradient(135deg,#FFF7E6,#FDE9B8); border:1px solid #D97706;}
+.st-key-exemple_hero button p, .st-key-exemple_livrables button p {color:#070D1F;}
 </style>
 """, unsafe_allow_html=True)
 
@@ -161,20 +168,27 @@ def bloc(code_html):
     """Affiche du HTML sans que Markdown prenne l'indentation pour du code."""
     st.markdown(" ".join(l.strip() for l in code_html.splitlines()), unsafe_allow_html=True)
 
+def bouton_exemple(cle):
+    if os.path.exists("exemple_dossier_matrixplan.pdf"):
+        with open("exemple_dossier_matrixplan.pdf", "rb") as f:
+            st.download_button("Télécharger un Exemple Réel de Dossier Bancaire (PDF)", f.read(), "Exemple_Dossier_Bancaire_MatrixPlan_Express.pdf", "application/pdf", key=cle, use_container_width=True)
+
 def afficher_tarifs(avec_boutons=True):
     packs = [
         ("Pack Essentiel", "ESS", "15 000 F CFA", False, ["Synthèse et diagnostic financier téléchargeable", "Indicateurs VAN et DSCR", "Probabilité de survie (Monte Carlo)"]),
         ("Pack Financement", "FIN", "35 000 F CFA", True, ["Synthèse et diagnostic financier", "Dossier Bancaire PDF 25 rubriques", "Pitch Deck 10 slides", "Modèle Excel dynamique"]),
         ("Pack Premium", "PRE", "75 000 F CFA", False, ["Tout le Pack Financement", "Coach IA Comité de Crédit", "Adaptation DER/FONGIP sur demande"]),
     ]
+    liens = {"ESS": LIEN_PAY_ESS, "FIN": LIEN_PAY_FIN, "PRE": LIEN_PAY_PRE}
     cartes = ""
     for nom, code, prix, phare, atouts in packs:
         tag = '<span class="tag">Choix des entrepreneurs</span>' if phare else ""
         liste = "".join(f"<li>{x}</li>" for x in atouts)
         classe_btn = "btn or" if phare else "btn line"
-        bouton = f'<a class="{classe_btn}" href="https://wa.me/221784633593" target="_blank">Choisir sur WhatsApp</a>' if avec_boutons else ""
+        bouton = f'<a class="{classe_btn}" href="{html.escape(liens[code])}" target="_blank">Payer par Wave / Orange Money / Carte</a>' if avec_boutons else ""
         cartes += f'<div class="card {"best" if phare else ""}">{tag}<h3>{nom}</h3><div class="price">{prix}</div><p>Code d\'accès {code}-</p><ul class="checks">{liste}</ul>{bouton}</div>'
     bloc(f'<div class="grid">{cartes}</div>')
+    bloc('<p class="note">Un souci de paiement ou de code ? <a href="https://wa.me/221784633593" target="_blank">Assistance WhatsApp : +221 78 463 35 93</a></p>')
 
 # --- IDENTITÉ OFFICIELLE GOOGLE & DONNÉES STRUCTURÉES (SCHEMA.ORG) ---
 st.markdown("""
@@ -225,7 +239,7 @@ def protect_img(img, p):
         for x in range(40, w, 380):
             d.text((x, y), "APERCU PROTEGE - VERROUILLE", fill=(220,38,38,200))
     d.rectangle([w*0.12, h*0.43, w*0.88, h*0.57], fill=(15,23,42,240), outline=(59,130,246,255), width=4)
-    d.text((w*0.18, h*0.48), f"PAGE {p+1} VERROUILLEE - REGLEZ 15 000 F CFA POUR DEBLOQUER LE PACK", fill=(255,255,255,255))
+    d.text((w*0.18, h*0.48), f"PAGE {p+1} VERROUILLEE - PACK FINANCEMENT 35 000 F CFA POUR DEBLOQUER", fill=(255,255,255,255))
     return Image.alpha_composite(wm, lyr).convert("RGB")
 
 # --- CODES D'ACCÈS SIGNÉS ET FICHIERS ISOLÉS PAR SESSION ---
@@ -344,6 +358,8 @@ with tab_home:
     <div class="stats"><div><b>25</b>Rubriques bancaires</div><div><b>3 normes</b>SYSCOHADA, IFRS, US GAAP</div><div><b>1 000</b>Scénarios Monte Carlo</div><div><b>Coach IA</b>Comité de crédit (Premium)</div></div></div>
     """)
 
+    bouton_exemple("exemple_hero")
+
     # 2. Institutions cibles
     bloc("""
     <div class="sec"><h2>Pensé pour vos interlocuteurs financiers</h2><p>Un même socle chiffré pour préparer vos demandes de financement.</p></div>
@@ -369,6 +385,7 @@ with tab_home:
     <div class="card"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 9v12M15 9v12"/></svg><h3>Modèle Excel dynamique</h3><p>Tableaux financiers sur 3 ans avec formules automatiques pour les analystes.</p></div>
     </div>
     """)
+    bouton_exemple("exemple_livrables")
     st.markdown("### Aperçu Instantané : Simulez votre Projet en 1 Clic")
     demo_inv = st.slider("Montant de l'investissement envisagé :", min_value=2000000, max_value=250000000, value=25000000, step=1000000, format="%d")
     demo_fin = compute_model(demo_inv, "Réaliste")
@@ -402,7 +419,7 @@ with tab_home:
     <div class="line3">
     <div><b>1</b><h3>Paramétrage en 60 s</h3><p>Entreprise, secteur, financement, devise et référentiel.</p></div>
     <div><b>2</b><h3>Calcul stochastique et LaTeX</h3><p>Testez les risques, puis générez votre dossier et son aperçu protégé.</p></div>
-    <div><b>3</b><h3>Soutenance avec le Coach IA</h3><p>Réglez par Wave ou Orange Money au +221 78 463 35 93, saisissez votre code, puis entraînez-vous (Pack Premium).</p></div>
+    <div><b>3</b><h3>Soutenance avec le Coach IA</h3><p>Réglez en ligne par Wave, Orange Money ou carte : votre code ESS-, FIN- ou PRE- est envoyé automatiquement par e-mail. Saisissez-le à l'onglet 3, puis entraînez-vous (Pack Premium).</p></div>
     </div>
     <div class="sec" id="tarifs"><h2>Tarifs transparents</h2><p>Choisissez selon ce que vous devez présenter.</p></div>
     """)
@@ -421,7 +438,7 @@ with tab_home:
     bloc('<div class="sec"><h2>Questions fréquentes</h2></div>')
     for question, reponse in [
         ("Puis-je voir mon dossier avant de payer ?", "Oui. Après la génération, un aperçu protégé du dossier s'affiche à l'onglet 3."),
-        ("Comment régler et recevoir mon code ?", "Payez par Wave ou Orange Money au +221 78 463 35 93 (Mami Awa Diop), puis envoyez votre confirmation sur WhatsApp. Vous recevez un code ESS-, FIN- ou PRE- selon votre pack."),
+        ("Comment régler et recevoir mon code ?", "Cliquez sur le bouton de paiement de votre pack et réglez par Wave, Orange Money ou carte. Votre code ESS-, FIN- ou PRE- vous est envoyé automatiquement par e-mail et reste accessible dans votre espace client Chariow. En cas de besoin, l'assistance WhatsApp est au +221 78 463 35 93."),
         ("Quels référentiels comptables sont proposés ?", "SYSCOHADA Révisé, IFRS International et US GAAP."),
         ("Le dossier garantit-il l'obtention du crédit ?", "Non. Il vous aide à présenter et à défendre votre projet ; la décision appartient au financeur."),
         ("Que se passe-t-il si je recharge la page ?", "La saisie de la session est perdue. Ressaisissez votre projet et relancez la génération avant d'entrer votre code."),
@@ -433,7 +450,7 @@ with tab_home:
     <div class="foot">
     <div><b>MatrixPlan Express</b>Studio d'ingénierie financière<br>Dakar, Sénégal</div>
     <div><b>Contact</b><a href="https://wa.me/221784633593" target="_blank">WhatsApp : +221 78 463 35 93</a><br>matrixplan-express.com</div>
-    <div><b>Confidentialité</b>Fichiers temporaires par session, nettoyés périodiquement. Le nom des clients payants et leur code sont consignés par l'administration. Le Coach IA utilise Google Gemini.</div>
+    <div><b>Confidentialité</b>Fichiers temporaires par session, nettoyés périodiquement. Les paiements sont traités par Chariow ; les codes créés à la main sont consignés par l'administration. Le Coach IA utilise Google Gemini.</div>
     </div>
     """)
 
@@ -510,17 +527,14 @@ with tab_dossier:
 
     if st.session_state.get("ok"):
         with st.expander("💳 Choisissez votre Pack & Obtenez votre Code Unique en 1 minute", expanded=True):
-            afficher_tarifs(avec_boutons=False)
-
             st.markdown("""
-            **Étape 1 — Réglez le montant de votre pack par Wave ou Orange Money :** `+221 78 463 35 93` *(Mami Awa Diop)*  
-            **Étape 2 — Cliquez sur le bouton ci-dessous pour envoyer votre confirmation sur WhatsApp et recevoir votre Code Unique :**
+            **Étape 1 :** payez en ligne le pack choisi par Wave, Orange Money ou carte (le paiement s'ouvre dans un nouvel onglet).
+
+            **Étape 2 :** recevez automatiquement par e-mail votre code `ESS-`, `FIN-` ou `PRE-`.
+
+            **Étape 3 :** revenez sur cette page et saisissez-le ci-dessous. Si la page a été rechargée, relancez d'abord la génération.
             """)
-            st.link_button(
-                "📲 RECEVOIR MON CODE SUR WHATSAPP (+221 78 463 35 93)",
-                "https://wa.me/221784633593",
-                use_container_width=True
-            )
+            afficher_tarifs()
 
         code = st.text_input("Entrez votre Code Unique :", type="password")
         pack = verifier_code(code)
@@ -619,5 +633,14 @@ with st.expander("Espace administration"):
             with open("clients_payes.csv", "a", newline="") as f:
                 csv.writer(f).writerow([cli, nc, PACKS[pack_admin]])
             st.code(nc)
+
+        st.markdown("**Lot de codes à importer dans Chariow (pack sélectionné ci-dessus)**")
+        quantite = st.number_input("Nombre de codes", min_value=1, max_value=500, value=100)
+        if st.button("Préparer le lot CSV"):
+            lot = "".join(creer_code(pack_admin) + "\n" for _ in range(int(quantite)))
+            st.session_state["lot_codes"] = (pack_admin, "license_key\n" + lot)
+        if "lot_codes" in st.session_state:
+            pack_lot, contenu = st.session_state["lot_codes"]
+            st.download_button(f"Télécharger le lot {pack_lot} (CSV)", contenu, f"codes_{pack_lot}.csv", "text/csv")
 
 st.caption("© 2026 **MatrixPlan Express** — Plateforme FinTech RaaS d'Ingénierie Financière créée et éditée par **Mami Awa DIOP** (Financial Advisory, Dakar, Sénégal). Tous droits réservés.")
